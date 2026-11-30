@@ -41,12 +41,23 @@ async function setup() {
   totalPopulation = nyc1950[0];
 
   // print to see data 
-  console.log(nyc1950, boroughNames, scaledSizes);
+  //console.log(nyc1950, boroughNames, scaledSizes);
+
+  console.log(totalPopulation);
+  
+  for (i=0; i<nyc1950.length; i++){scaledSizes[i]
+    = map(nyc1950[i], 0, totalPopulation, 0, maxSize);
+  }
 
 }
 
 function draw() {
 
   background(220);
-
+for (i=1; i<nyc1950.length; i++) {
+  let xPos = map(i,1, nyc1950.lenth-1,50, 450);
+  ellipse(xPos,height/2, scaledSizes[i]);
+  textAlighn(CENTER);
+  text(nyc1950[i], xPos, height/2);
+}
 }
