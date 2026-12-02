@@ -15,35 +15,62 @@ let videoNames = [
 ];
 
 async function setup() {
+  images = await Promise.all(
+    imageNames.map((name) => loadImage(`assets/${name}.JPG`))
+  );
   createCanvas(windowWidth, windowHeight, WEBGL);
+  camera(0, 0, 0, 0, 0, -1, 0, 1, 0);
+  perspective(PI / 2, width / height, 1, 5000);
 
-  // Load videos asynchronously using async/await (p5.js v2) LLM recommendation: Use createVideo with multiple formats for better browser compatibility
+  // Load local MP4 assets for the video screens.
   for (let name of videoNames) { // Code found on p5.js forums: Use createVideo with multiple formats for better browser compatibility
-    let v = createVideo([`assets/${name}.mp4`, `assets/${name}.webm`]); // refrain from using .mov for web compatibility, advice found on p5.js forums
+    let v = createVideo(`assets/${name}.mp4`);
+    v.elt.muted = true;
     v.volume(0);  // Mute for browser autoplay policies (LLM recommendation: Mute videos to allow autoplay)
     v.loop();     // Continuously loop video (LLM recommendation: Loop videos for continuous playback)
-    v.hide();
+    v.elt.style.position = 'fixed';
+    v.elt.style.width = '2px';
+    v.elt.style.height = '2px';
+    v.elt.style.top = '0';
+    v.elt.style.left = '0';
+    v.elt.style.opacity = '0.01';
+    v.elt.style.pointerEvents = 'none';
     videos.push(v);
   }
-// recommended by LLM: Use Promise.all to ensure all videos are loaded before proceeding
-  // Set up 3D video objects in a circular orbit arrangement
-  let total = videos.length; // Total number of video cubes
-  let orbitRadius = 1000; // Radius of the orbital ring 
-// code found on p5.js forums: Use createVideo with multiple formats for better browser compatibility, updated by LLM
+  // Distribute video and image screens evenly through the 3D space.
+  let media = [];
+  for (let i = 0; i < max(videos.length, images.length); i++) {
+    if (videos[i]) media.push({ video: videos[i] });
+    if (images[i]) media.push({ image: images[i] });
+  }
+  let total = media.length;
+  let goldenAngle = PI * (3 - sqrt(5));
+  // Use a golden-angle distribution for even spacing over the sphere.
   for (let i = 0; i < total; i++) {
-    let baseAngle = (TWO_PI / total) * i; // Initial angle spacing
+    let index = i;
+    let vertical = 1 - 2 * (index + 0.5) / total;
+    let horizontalRadius = sqrt(1 - vertical * vertical);
+    let angle = goldenAngle * index;
+    let directionX = cos(angle) * horizontalRadius;
+    let directionZ = sin(angle) * horizontalRadius;
 
     shapeObjects.push({
-      baseAngle: baseAngle,
-      orbitRadius: orbitRadius,
+      directionX: directionX,
+      directionY: vertical,
+      directionZ: directionZ,
+      orbitRadius: random(1100, 1500),
       y: 0,
-      size: random(100, 250), // Random size for variety
-      video: videos[i],
+      size: random(400, 600),
+      video: media[i].video,
+      image: media[i].image,
+      yaw: atan2(-directionX, -directionZ),
+      pitch: asin(vertical),
       speedY: random(0.01, 0.02),
       offsetY: random(TWO_PI),
       floatAmp: random(5, 10)
     });
   }
+
 }
 
 function draw() {
