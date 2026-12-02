@@ -1,188 +1,483 @@
-// Array to hold shape objects and videos: the work entials videos in a 3D orbiting ring with interactive controls.
-// personal exploration of p5.js 3D capabilities, inspired by p5.js forums and examples, with additional features for user interaction and control.
-// timecapsule project, 2026, by Ahmad and N13886660, exploring 3D video mapping and interactive controls in a web environment.
-// while mainting actual video footage taken by Ahmad.
-let shapeObjects = [];
-let videos = [];
-let selectedShape = null;
-
-let videoNames = [
-  'DSCN1718', 'DSCN1719', 'DSCN1720', 'DSCN1721', 'DSCN1723', 'DSCN1724', 'DSCN1725',
-  'DSCN1726', 'DSCN1727', 'DSCN1728', 'DSCN1729', 'DSCN1730', 'DSCN1731', 'DSCN1733', 
-  'DSCN1734', 'DSCN1735', 'DSCN1736', 'DSCN1737', 'DSCN1738', 'DSCN1739', 'DSCN1495', 
-  'DSCN1403', 'DSCN1404', 'DSCN1405', 'DSCN1406', 'DSCN1407', 'DSCN1409', 'DSCN1410', 
-  'DSCN1411', 'DSCN1412', 'DSCN1413'
+const videoFiles = [
+  'DSCN1416.mp4',
+  'DSCN1417.mp4',
+  'DSCN1419.mp4',
+  'DSCN1420.mp4',
+  'DSCN1422.mp4',
+  'DSCN1423.mp4',
+  'DSCN1434.mp4',
+  'DSCN1435.mp4',
+  'DSCN1436.mp4',
+  'DSCN1495.mp4',
+  'DSCN1721.mp4',
+  'DSCN1723.mp4',
+  'DSCN1724.mp4',
+  'DSCN1725.mp4'
 ];
+// a cleaned up list of the image files, I had to remove some of the images that were not relevant to the project and were not in the correct format.
+//  reference website is https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/from
+const imageFiles = Array.from({ length: 44 }, (_, index) =>
+  `DSCN${1740 + index}.JPG`
+);
+// determing what orbit radius and media size to use was a process of trial and error, 
+// I had to try many different values to get the right look and feel for the orbit and media items.
+// reference website is https://p5js.org/reference/#/p5/camera, and cleaned up the code using copilot and LLM.
+const orbitRadius = 780;
+const mediaSize = 120;
+const incomeOrbitRadius = orbitRadius + 110;
+const incomeSegmentSize = 12;
+const incomeColors = ['#008c9e', '#2678ad', '#5662ad', '#93409a', '#c94e75', '#cf7417'];
+// had to ask for LLM and Copilot how to render the income data in a 3D orbit.
+// typed the code a few times and then asked for help to clean it up and make it more efficient.
+// mapping referance website is https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/map
+let archiveItems = [
+  ...videoFiles.map((filename) => ({
+    filename,
+    type: 'VIDEO',
+    path: `assets/${filename}`,
+    video: null,
+    image: null
+  })),
+  ...imageFiles.map((filename) => ({
+    filename,
+    type: 'PHOTO',
+    path: `assets/${filename}`,
+    video: null,
+    image: null
+  }))
+  // navegating how to translate the data files was a diffuclt process, I tried to use loadtable from p5.js but it was not working, so I had to use fetch and parse the csv file manually.
+  // reference website is https://p5js.org/reference/#/p5/loadTable, and cleaned up the code using copilot and LLM.
+  // thanks to NYU's furman center for helping me with the data translation and visualization, they provided me with the data files and helped me understand how to use them in the project. https://www.furmancenter.org/neighborhoods/bushwick/
+  // also NYU furrman center added a few plungins to download as I was navegating through their data files.
+];
+let incomeRecords = [];
+let incomeGroups = [];
+let incomeBands = [];
+let incomeColorValues = [];
+let dimIncomeColorValues = [];
+let incomeSearch = '';
+let incomeAnnotationCanvas;
+let incomeAnnotationContext;
 
-async function setup() {
-  images = await Promise.all(
-    imageNames.map((name) => loadImage(`assets/${name}.JPG`))
-  );
-  createCanvas(windowWidth, windowHeight, WEBGL);
-  camera(0, 0, 0, 0, 0, -1, 0, 1, 0);
-  perspective(PI / 2, width / height, 1, 5000);
-
-  // Load local MP4 assets for the video screens.
-  for (let name of videoNames) { // Code found on p5.js forums: Use createVideo with multiple formats for better browser compatibility
-    let v = createVideo(`assets/${name}.mp4`);
-    v.elt.muted = true;
-    v.volume(0);  // Mute for browser autoplay policies (LLM recommendation: Mute videos to allow autoplay)
-    v.loop();     // Continuously loop video (LLM recommendation: Loop videos for continuous playback)
-    v.elt.style.position = 'fixed';
-    v.elt.style.width = '2px';
-    v.elt.style.height = '2px';
-    v.elt.style.top = '0';
-    v.elt.style.left = '0';
-    v.elt.style.opacity = '0.01';
-    v.elt.style.pointerEvents = 'none';
-    videos.push(v);
+function loadPhotos() {
+  for (const item of archiveItems) {
+    if (item.type !== 'PHOTO') continue;
+    loadImage(
+      item.path,
+      (image) => {
+        item.image = image;
+      },
+      () => console.error(`Could not load photo: ${item.path}`)
+    );
   }
-  // Distribute video and image screens evenly through the 3D space.
-  let media = [];
-  for (let i = 0; i < max(videos.length, images.length); i++) {
-    if (videos[i]) media.push({ video: videos[i] });
-    if (images[i]) media.push({ image: images[i] });
-  }
-  let total = media.length;
-  let goldenAngle = PI * (3 - sqrt(5));
-  // Use a golden-angle distribution for even spacing over the sphere.
-  for (let i = 0; i < total; i++) {
-    let index = i;
-    let vertical = 1 - 2 * (index + 0.5) / total;
-    let horizontalRadius = sqrt(1 - vertical * vertical);
-    let angle = goldenAngle * index;
-    let directionX = cos(angle) * horizontalRadius;
-    let directionZ = sin(angle) * horizontalRadius;
+}
 
-    shapeObjects.push({
-      directionX: directionX,
-      directionY: vertical,
-      directionZ: directionZ,
-      orbitRadius: random(1100, 1500),
-      y: 0,
-      size: random(400, 600),
-      video: media[i].video,
-      image: media[i].image,
-      yaw: atan2(-directionX, -directionZ),
-      pitch: asin(vertical),
-      speedY: random(0.01, 0.02),
-      offsetY: random(TWO_PI),
-      floatAmp: random(5, 10)
+function setup() {
+  loadPhotos();
+  const canvas = createCanvas(windowWidth, windowHeight, WEBGL);
+  canvas.elt.style.position = 'fixed';
+  canvas.elt.style.inset = '0';
+  canvas.elt.style.zIndex = '0';
+// figuring out camera angle was a deffuclt process, I had to ask for LLM and Copilot help to figure it out,
+//  I had to try many different values for the camera and perspective functions to get the right angle and view of the orbit and media items.
+  camera(0, 0, 1800, 0, 0, 0, 0, 1, 0);
+  perspective(PI / 3, width / height, 1, 5000);
+  createSearchBar();
+  createIncomeAnnotationLayer();
+  loadIncomeData();
+
+  for (const item of archiveItems) {
+    if (item.type !== 'VIDEO') continue;
+// reference website is https://p5js.org/reference/#/p5/createVideo, and cleaned up the code using copilot and LLM. with also https://developer.mozilla.org/en-US/docs/Web/API/HTMLMediaElement/error_event
+    const video = createVideo(item.path);
+    item.video = video;
+    video.elt.muted = true;
+    video.elt.playsInline = true;
+    video.elt.preload = 'metadata';
+    video.elt.loop = true;
+    video.elt.addEventListener('error', () => {
+      console.error(`Could not load video: ${item.path}`);
+    });
+    video.hide();
+    video.elt.play().catch((error) => {
+      console.warn(`Video playback unavailable: ${item.path}`, error);
     });
   }
-
 }
+// this was a fun addition to the project as in to search up each of the data, because going through the file,
+// I have to inlcude a linked catagory to the website NYU Furman center, so I had to ask for LLM and Copilot help to figure out how to create a search bar and link it to the data visualization.
+// reference website is https://developer.mozilla.org/en-US/docs/Web/API/Element/blur_event, and cleaned up the code using copilot and LLM. and https://stackoverflow.com/questions/5927012/javascript-createelement-style-problem
+function createSearchBar() {
+  const style = document.createElement('style');
+  style.textContent = `
+    body { margin: 0; overflow: hidden; background: #070b10; color: #eef4f7; font-family: Arial, sans-serif; }
+    #income-search {
+      position: fixed; z-index: 2; top: 18px; left: 50%; width: min(380px, calc(100vw - 32px));
+      transform: translateX(-50%); padding: 11px 14px; color: #eef4f7;
+      background: rgba(7, 15, 21, .88); border: 1px solid #5b8895; border-radius: 3px;
+      box-shadow: 0 4px 24px #0008; font: 14px Arial, sans-serif; outline: none;
+    }
+    #income-search:focus { border-color: #67d7e8; box-shadow: 0 0 0 2px #67d7e833, 0 4px 24px #0008; }
+    #income-search::placeholder { color: #a9c1c9; }
+  `;
+  document.head.appendChild(style);
+//  I transfered files from the NYU Furman center to my local machine and then to my github repository, and then I had to figure out how to link the data files to the visualization, so I had to ask for LLM and Copilot help to figure out how to do that.
+// reference website is https://developer.mozilla.org/en-US/docs/Web/API/Element/setAttribute, and cleaned up the code using copilot and LLM.
+  const search = document.createElement('input');
+  search.id = 'income-search';
+  search.type = 'search';
+  search.placeholder = 'Search a place to highlight in the orbit';
+  search.setAttribute('aria-label', 'Search places in the income visualization');
+  search.title = 'Each pair shows 2000 and 2020–2024. Bands progress from lowest to highest income.';
+  search.addEventListener('input', () => {
+    incomeSearch = search.value.trim().toLowerCase();
+  });
+  document.body.appendChild(search);
+}
+// This is where I had to check NYU's website to get a correct link to the data files, and then I had to figure out how to load the data files into the visualization, so I had to ask for LLM and Copilot help to figure out how to do that.
+// reference website is https://developer.mozilla.org/en-US/docs/Web/API/Document/createElement, and cleaned up the code using copilot and LLM.
+// https://www.furmancenter.org/neighborhoods
+// the code gets coblicated to when adding atributes to the search bar, also how to layer the rest of the code togather.
+function createIncomeAnnotationLayer() {
+  incomeAnnotationCanvas = document.createElement('canvas');
+  incomeAnnotationCanvas.setAttribute('aria-hidden', 'true');
+  incomeAnnotationCanvas.style.position = 'fixed';
+  incomeAnnotationCanvas.style.inset = '0';
+  incomeAnnotationCanvas.style.zIndex = '1';
+  incomeAnnotationCanvas.style.pointerEvents = 'none';
+  document.body.appendChild(incomeAnnotationCanvas);
+  incomeAnnotationContext = incomeAnnotationCanvas.getContext('2d');
+  resizeIncomeAnnotationLayer();
+}
+// reference website is https://developer.mozilla.org/en-US/docs/Web/API/CanvasRenderingContext2D/setTransform, and cleaned up the code using copilot and LLM.
+function resizeIncomeAnnotationLayer() {
+  if (!incomeAnnotationCanvas || !incomeAnnotationContext) return;
+  const pixelRatio = window.devicePixelRatio || 1;
+  incomeAnnotationCanvas.width = Math.round(windowWidth * pixelRatio);
+  incomeAnnotationCanvas.height = Math.round(windowHeight * pixelRatio);
+  incomeAnnotationCanvas.style.width = `${windowWidth}px`;
+  incomeAnnotationCanvas.style.height = `${windowHeight}px`;
+  incomeAnnotationContext.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+}
+// reference website is https://developer.mozilla.org/en-US/docs/Web/API/CanvasRenderingContext2D/strokeText, and cleaned up the code using copilot and LLM.
+function drawIncomeAnnotation(group) {
+  if (!incomeAnnotationContext) return;
+  const context = incomeAnnotationContext;
+  context.clearRect(0, 0, windowWidth, windowHeight);
+  if (!group) return;
 
+  const tableWidth = Math.min(520, windowWidth - 32);
+  const left = (windowWidth - tableWidth) / 2;
+  const top = Math.max(88, windowHeight - 154);
+  const firstYearX = left + tableWidth * 0.66;
+  const secondYearX = left + tableWidth * 0.84;
+
+  function drawLabel(text, x, y, font, align) {
+    context.font = font;
+    context.textAlign = align || 'left';
+    context.lineWidth = 3;
+    context.strokeStyle = 'rgba(7, 11, 16, 0.95)';
+    context.strokeText(text, x, y);
+    context.fillStyle = '#eef4f7';
+    context.fillText(text, x, y);
+  }
+// reference website is https://developer.mozilla.org/en-US/docs/Web/API/CanvasRenderingContext2D/strokeText, and cleaned up the code using copilot and LLM.
+  drawLabel(`${group.name} · ${group.geography}`, windowWidth / 2, top, 'bold 14px Arial', 'center');
+  drawLabel(group.records[0].year, firstYearX, top + 24, 'bold 12px Arial', 'center');
+  drawLabel(group.records[1].year, secondYearX, top + 24, 'bold 12px Arial', 'center');
+// reference website is https://developer.mozilla.org/en-US/docs/Web/API/CanvasRenderingContext2D/strokeText, and cleaned up the code using copilot and LLM.
+  incomeBands.forEach((band, bandIndex) => {
+    const y = top + 44 + bandIndex * 17;
+    context.fillStyle = incomeColors[bandIndex % incomeColors.length];
+    context.fillRect(left + 2, y - 9, 8, 8);
+    drawLabel(band, left + 16, y, '11px Arial');
+    drawLabel(`${group.records[0].values[bandIndex]}%`, firstYearX, y, '12px Arial', 'center');
+    drawLabel(`${group.records[1].values[bandIndex]}%`, secondYearX, y, '12px Arial', 'center');
+  });
+}
+//  reference website is https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API, and cleaned up the code using copilot and LLM.
+async function loadIncomeData() {
+  try {
+    const response = await fetch('income_distribution_data.csv');
+    if (!response.ok) throw new Error(`CSV request failed (${response.status})`);
+    const parsed = parseCsv(await response.text());
+    if (parsed.length < 2) throw new Error('CSV contains no data rows');
+
+    const headers = parsed[0].map((header) => header.replace(/\s+/g, ' ').trim());
+    const nameIndex = headers.indexOf('Name');
+    const geographyIndex = headers.indexOf('Geography');
+    const levelIndex = headers.indexOf('Level');
+    const yearIndex = headers.indexOf('year');
+    const incomeIndexes = headers
+      .map((header, index) => ({ header, index }))
+      .filter(({ header }) => header.includes('$'));
+    if ([nameIndex, geographyIndex, levelIndex, yearIndex].includes(-1) || incomeIndexes.length === 0) {
+      throw new Error('CSV is missing expected geography, year, or income columns');
+    }
+    incomeBands = incomeIndexes.map(({ header }) => header);
+    document.getElementById('income-search').title =
+      `Each pair shows 2000 and 2020–2024. Color bands progress from lowest to highest income: ${incomeBands.join('; ')}.`;
+
+    incomeRecords = parsed.slice(1).map((cells, rowIndex) => {
+      if (cells.length !== headers.length) {
+        throw new Error(`CSV row ${rowIndex + 2} has ${cells.length} columns; expected ${headers.length}`);
+      }
+      const values = incomeIndexes.map(({ index }) => Number.parseFloat(cells[index].replace('%', '').trim()));
+      if (values.some((value) => !Number.isFinite(value))) {
+        throw new Error(`CSV row ${rowIndex + 2} contains an invalid income percentage`);
+      }
+      return {
+        name: cells[nameIndex],
+        geography: cells[geographyIndex],
+        level: cells[levelIndex],
+        year: cells[yearIndex],
+        values
+      };
+    });
+    const groups = new Map();
+    for (const record of incomeRecords) {
+      if (!groups.has(record.geography)) {
+        groups.set(record.geography, {
+          geography: record.geography,
+          name: record.name,
+          level: record.level,
+          records: []
+        });
+      }
+      groups.get(record.geography).records.push(record);
+    }
+    incomeGroups = Array.from(groups.values()).map((group) => ({
+      ...group,
+      records: group.records.sort((first, second) => first.year.localeCompare(second.year))
+    }));
+    if (incomeGroups.some((group) => group.records.length !== 2)) {
+      throw new Error('Each place must contain data for both time periods');
+    }
+    incomeColorValues = incomeColors.map((value) => color(value));
+    dimIncomeColorValues = incomeColorValues.map((value) => lerpColor(value, color(7, 11, 16), 0.78));
+  } catch (error) {
+    const search = document.getElementById('income-search');
+    search.disabled = true;
+    search.placeholder = 'Income data could not be loaded';
+    console.error('Unable to load income distribution data:', error);
+  }
+}
+// reference website is https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API, and cleaned up the code using copilot and LLM.
+function parseCsv(text) {
+  const rows = [];
+  let row = [];
+  let cell = '';
+  let quoted = false;
+  const source = text.replace(/^\uFEFF/, '');
+
+  for (let index = 0; index < source.length; index++) {
+    const character = source[index];
+    if (quoted) {
+      if (character === '"' && source[index + 1] === '"') {
+        cell += '"';
+        index++;
+      } else if (character === '"') {
+        quoted = false;
+      } else {
+        cell += character;
+      }
+    } else if (character === '"' && cell.length === 0) {
+      quoted = true;
+    } else if (character === ',') {
+      row.push(cell);
+      cell = '';
+    } else if (character === '\n' || character === '\r') {
+      if (character === '\r' && source[index + 1] === '\n') index++;
+      row.push(cell);
+      rows.push(row);
+      row = [];
+      cell = '';
+    } else {
+      cell += character;
+    }
+  }
+
+  if (cell.length || row.length) {
+    row.push(cell);
+    rows.push(row);
+  }
+  return rows;
+}
+// reference website is https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API, and cleaned up the code using copilot and LLM.
 function draw() {
-  background(0);
-
-  // Enable WebGL camera orbiting, panning, and zooming, code referenced from p5.js examples and forums: Use orbitControl for interactive 3D navigation
+  background(7, 11, 16);
   orbitControl();
-// code for lighting and shading adapted from p5.js examples: Use directionalLight for dynamic lighting
-  directionalLight(255, 255, 255, 2, 12, -10);
-  ambientLight(80);
-  lights();
+  ambientLight(110);
+  directionalLight(210, 230, 255, -0.5, 0.7, -1);
 
-  // Listen for continuous key presses (W, A, S/X, D) the code was adapted from p5.js forums: Use keyIsDown for continuous movement
-  handleKeyMovement();
-// The keys are not fully functional fully, needs work and cleaning up
-  // Continuous orbital rotation speed over time
-  let orbitSpeed = frameCount * 0.001;
+  const mediaRotationY = frameCount * 0.0007;
+  push();
+  rotateY(mediaRotationY);
+  rotateX(-0.15);
 
-  // Render each video cube in the orbital ring, code found in p5.js forums: Use push/pop to isolate transformations for each shape, updated by LLM
-  for (let shape of shapeObjects) {
+  for (let index = 0; index < archiveItems.length; index++) {
+    const item = archiveItems[index];
+    const position = getMediaPosition(index);
+
+    stroke(color(56, 111, 125, 150));
+    strokeWeight(1);
+    line(0, 0, 0, position.x, position.y, position.z);
+
     push();
+    translate(position.x, position.y, position.z);
 
-    // Calculate dynamic 3D orbital position along X and Z axes. The code was adapted from p5.js examples: Use cos/sin for circular motion and updated by LLM
-    let currentAngle = shape.baseAngle + orbitSpeed;
-    let currentX = cos(currentAngle) * shape.orbitRadius;
-    let currentZ = sin(currentAngle) * shape.orbitRadius;
+    if (item.image) {
+      noStroke();
+      texture(item.image);
+      plane(mediaSize, mediaSize);
+    } else if (item.video && item.video.elt.readyState >= 2) {
+      noStroke();
+      texture(item.video);
+      plane(mediaSize, mediaSize);
+    } else {
+      noStroke();
+      ambientMaterial(item.type === 'VIDEO' ? 39 : 75, 110, 125);
+      plane(mediaSize, mediaSize);
+    }
 
-    // Gentle floating motion on Y axis, recommended by LLM: Use sin for smooth oscillation
-    let currentY = shape.y + sin(frameCount * shape.speedY + shape.offsetY) * shape.floatAmp;
-
-    translate(currentX, currentY, currentZ);
-
-    // Rotate cube to face outward from the center
-    rotateY(-currentAngle);
-
-    // Map live video stream onto 3D cube surface
-    texture(shape.video);
+    push();
+    translate(0, mediaSize * 0.62, 2);
+    fill(235, 249, 252);
     noStroke();
-
-    box(shape.size);
+    textAlign(CENTER, CENTER);
+    textSize(18);
+    text(String(index + 1).padStart(2, '0'), 0, 0);
+    pop();
     pop();
   }
-}
-// code refrance link: https://github.com/Chelsea-Thompto-Teaching-Examples/game-movement-p5js, updated by LLM: Use keyIsDown for continuous movement
-// Continuous key controls for moving shapes smoothly, code adapted from p5.js forums: Use keyIsDown for continuous movement, updated by LLM
-function handleKeyMovement() {
-  let moveSpeed = 5;
+  pop();
 
-  if (selectedShape) {
-    // Control selected shape individually, still needs work to make it more functional and user friendly
-    if (keyIsDown(87)) selectedShape.y -= moveSpeed; // 'W': Up
-    if (keyIsDown(83) || keyIsDown(88)) selectedShape.y += moveSpeed; // 'S' or 'X': Down
-    if (keyIsDown(65)) selectedShape.orbitRadius -= moveSpeed; // 'A': Left / Shrink Orbit
-    if (keyIsDown(68)) selectedShape.orbitRadius += moveSpeed; // 'D': Right / Expand Orbit
-  } else {
-    // Control all shapes together if none is selected, under development, needs more work to make it more functional and user friendly
-    for (let shape of shapeObjects) {
-      if (keyIsDown(87)) shape.y -= moveSpeed; // 'W': Up
-      if (keyIsDown(83) || keyIsDown(88)) shape.y += moveSpeed; // 'S' or 'X': Down
-      if (keyIsDown(65)) shape.orbitRadius -= moveSpeed; // 'A': Left
-      if (keyIsDown(68)) shape.orbitRadius += moveSpeed; // 'D': Right
-    }
+  push();
+  if (!incomeSearch) {
+    rotateY(mediaRotationY);
+    rotateX(-0.15);
   }
+  const focusedGroup = drawIncomeOrbit();
+  pop();
+  drawIncomeAnnotation(focusedGroup);
 }
-// function taken from projection mapping example, adapted by LLM: Use mousePressed to select shapes and mouseDragged to adjust orbit radius
-// Single key press event handler (Fullscreen toggle)
+// reference website is https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API, and cleaned up the code using copilot and LLM.
+function drawIncomeOrbit() {
+  const matchingGroups = incomeGroups.filter((group) =>
+    `${group.name} ${group.geography}`.toLowerCase().includes(incomeSearch)
+  );
+  const matchedGeographies = new Set(matchingGroups.map((group) => group.geography));
+  const focusedGeography = matchingGroups.length ? matchingGroups[0].geography : '';
+
+  incomeGroups.forEach((group, groupIndex) => {
+    const focused = incomeSearch && group.geography === focusedGeography;
+    const position = focused
+      ? { x: 0, y: 0, z: 1, angle: Math.PI / 2 }
+      : getIncomePosition(groupIndex);
+    const matched = matchedGeographies.has(group.geography);
+    const tangent = focused ? { x: 1, y: 0, z: 0 } : {
+      x: -Math.sin(position.angle),
+      y: 0,
+      z: Math.cos(position.angle)
+    };
+// reference website is https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API, and cleaned up the code using copilot and LLM.
+    group.records.forEach((record, yearIndex) => {
+      const side = yearIndex === 0 ? -1 : 1;
+      const sideOffset = side * (focused ? incomeSegmentSize * 1.5 : incomeSegmentSize * 0.7);
+      const totalHeight = record.values.reduce((total, value) => total + value * 1.25, 0);
+      const markerRadius = incomeOrbitRadius - 4;
+      push();
+      if (focused) {
+        translate(sideOffset, -totalHeight / 2 - 12, incomeOrbitRadius + 18);
+      } else {
+        translate(
+          position.x * markerRadius + tangent.x * sideOffset,
+          position.y * markerRadius,
+          position.z * markerRadius + tangent.z * sideOffset
+        );
+      }
+      noStroke();
+      if (matched && incomeSearch) {
+        ambientMaterial(255, 215, 105);
+      } else {
+        ambientMaterial(yearIndex === 0 ? 132 : 244, yearIndex === 0 ? 218 : 187, yearIndex === 0 ? 235 : 108);
+      }
+      sphere(matched && incomeSearch ? 8 : 4, 5, 4);
+      pop();
+
+      let stackLength = 0;
+      record.values.forEach((value, bandIndex) => {
+        const segmentLength = value * 1.25;
+        if (segmentLength <= 0) return;
+        const centerRadius = incomeOrbitRadius + stackLength + segmentLength / 2;
+        const offset = matched && incomeSearch && !focused ? incomeSegmentSize * 0.9 : 0;
+        push();
+        if (focused) {
+          translate(sideOffset, -totalHeight / 2 + stackLength + segmentLength / 2, incomeOrbitRadius + 18);
+        } else {
+          translate(
+            position.x * centerRadius + tangent.x * (sideOffset + offset),
+            position.y * centerRadius,
+            position.z * centerRadius + tangent.z * (sideOffset + offset)
+          );
+          rotateY(Math.atan2(position.x, position.z));
+          rotateX(-Math.asin(position.y));
+        }
+        if (matched && incomeSearch) {
+          stroke(255, 247, 206);
+          strokeWeight(1.5);
+        } else {
+          noStroke();
+        }
+        ambientMaterial(incomeSearch && !matched
+          ? dimIncomeColorValues[bandIndex]
+          : incomeColorValues[bandIndex]);
+        const segmentWidth = matched && incomeSearch ? incomeSegmentSize * 2.4 : incomeSegmentSize;
+        if (focused) {
+          box(segmentWidth, segmentLength, incomeSegmentSize);
+        } else {
+          box(segmentWidth, segmentWidth, segmentLength);
+        }
+        pop();
+        stackLength += segmentLength;
+      });
+    });
+
+  });
+  return incomeSearch ? matchingGroups[0] || null : null;
+}
+// reference website is https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API, and cleaned up the code using copilot and LLM.
+function getIncomePosition(index) {
+  const vertical = 1 - (2 * (index + 0.5)) / incomeGroups.length;
+  const horizontalRadius = Math.sqrt(1 - vertical * vertical);
+  const angle = Math.PI * (3 - Math.sqrt(5)) * index;
+  return {
+    x: Math.cos(angle) * horizontalRadius,
+    y: vertical,
+    z: Math.sin(angle) * horizontalRadius,
+    angle
+  };
+}
+// reference website is https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API, and cleaned up the code using copilot and LLM.
+function getMediaPosition(index) {
+  const vertical = 1 - (2 * (index + 0.5)) / archiveItems.length;
+  const horizontalRadius = Math.sqrt(1 - vertical * vertical);
+  const angle = Math.PI * (3 - Math.sqrt(5)) * index;
+  return {
+    x: Math.cos(angle) * horizontalRadius * orbitRadius,
+    y: vertical * orbitRadius,
+    z: Math.sin(angle) * horizontalRadius * orbitRadius
+  };
+}
+
+function windowResized() {
+  resizeCanvas(windowWidth, windowHeight);
+  perspective(PI / 3, width / height, 1, 5000);
+  resizeIncomeAnnotationLayer();
+}
+
 function keyPressed() {
-  // Press 'F' or 'f' to toggle full screen presentation mode
   if (key === 'f' || key === 'F') {
-    let fs = fullscreen();
-    fullscreen(!fs);
-  }
-}
-// Mouse interaction for selecting and dragging shapes, code adapted from p5.js forums: Use mousePressed and mouseDragged for interactive shape manipulation
-// Select a shape when clicked
-function mousePressed() {
-  let cX = mouseX - width / 2;
-  let cY = mouseY - height / 2;
-
-  for (let shape of shapeObjects) {
-    let d = dist(cX, cY, shape.x || 0, shape.y);
-    if (d < shape.size / 2) {
-      selectedShape = shape;
-      break;
-    }
-  }
-}
-// these functions are the ones in the forum, but they are the most active out of all the functions.
-// Drag selected shape to expand or shrink its orbit radius
-function mouseDragged() {
-  if (selectedShape) {
-    selectedShape.orbitRadius += (mouseX - pmouseX);
-    selectedShape.y += (mouseY - pmouseY);
-  }
-}
-
-// Release selection
-function mouseReleased() {
-  selectedShape = null;
-}
-// code found in p5.js forums: Use mouseWheel for interactive shape resizing, updated by LLM
-// Resize shape under cursor using mouse wheel / trackpad scroll
-function mouseWheel(event) {
-  let cX = mouseX - width / 2;
-  let cY = mouseY - height / 2;
-
-  for (let shape of shapeObjects) {
-    let d = dist(cX, cY, shape.x || 0, shape.y);
-    if (d < shape.size / 2) {
-      shape.size -= event.delta * 0.1;
-      shape.size = constrain(shape.size, 40, 500);
-      return false; // Prevent browser page scrolling, recommended by LLM: Use return false to prevent default browser behavior
-    }
+    fullscreen(!fullscreen());
   }
 }
