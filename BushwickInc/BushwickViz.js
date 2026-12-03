@@ -1,3 +1,8 @@
+// the process behind the sketch is to create a golabal data structure to hold the media items and income data, then load the media items and income data into the structure, 
+// then render the media items in a 3D orbit and render the income data in a 2D overlay.
+// composing an undertanding of a verity of locations in brooklyn, and the income distribution of specfic neighborhoods mention in NYU's Furman center study.
+// it was a diffuclt process to compose any visable 3D code that is contemprary in some capacity, but with the help of machine learning and some guidelines it was possible.abs(n)
+
 const videoFiles = [
   'DSCN1416.mp4',
   'DSCN1417.mp4',
@@ -14,14 +19,12 @@ const videoFiles = [
   'DSCN1724.mp4',
   'DSCN1725.mp4'
 ];
-// a cleaned up list of the image files, I had to remove some of the images that were not relevant to the project and were not in the correct format.
-//  reference website is https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/from
+// Project asset list; Array.from() reference: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/from
 const imageFiles = Array.from({ length: 44 }, (_, index) =>
   `DSCN${1740 + index}.JPG`
 );
 // determing what orbit radius and media size to use was a process of trial and error, 
 // I had to try many different values to get the right look and feel for the orbit and media items.
-// reference website is https://p5js.org/reference/#/p5/camera, and cleaned up the code using LLM.
 const orbitRadius = 780;
 const mediaSize = 120;
 const incomeOrbitRadius = orbitRadius + 110;
@@ -29,7 +32,7 @@ const incomeSegmentSize = 12;
 const incomeColors = ['#008c9e', '#2678ad', '#5662ad', '#93409a', '#c94e75', '#cf7417'];
 // had to ask for LLM how to render the income data in a 3D orbit.
 // typed the code a few times and then asked for help to clean it up and make it more efficient.
-// mapping referance website is https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/map
+// Array.map() reference for building the media-item records: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/map
 let archiveItems = [
   ...videoFiles.map((filename) => ({
     filename,
@@ -45,10 +48,7 @@ let archiveItems = [
     video: null,
     image: null
   }))
-  // navegating how to translate the data files was a diffuclt process, I tried to use loadtable from p5.js but it was not working, so I had to use fetch and parse the csv file manually.
-  // reference website is https://p5js.org/reference/#/p5/loadTable, and cleaned up the code using LLM.
-  // thanks to NYU's furman center for helping me with the data translation and visualization, they provided me with the data files and helped me understand how to use them in the project. https://www.furmancenter.org/neighborhoods/bushwick/
-  // also NYU furrman center added a few plungins to download as I was navegating through their data files.
+  // Income data source: NYU Furman Center, Bushwick: https://www.furmancenter.org/neighborhoods/bushwick/
 ];
 let incomeRecords = [];
 let incomeGroups = [];
@@ -72,6 +72,7 @@ function loadPhotos() {
   }
 }
 
+// p5.js createCanvas(), camera(), and perspective(): https://p5js.org/reference/p5/createCanvas/ | https://p5js.org/reference/p5/camera/ | https://p5js.org/reference/p5/perspective/
 function setup() {
   loadPhotos();
   const canvas = createCanvas(windowWidth, windowHeight, WEBGL);
@@ -88,7 +89,7 @@ function setup() {
 
   for (const item of archiveItems) {
     if (item.type !== 'VIDEO') continue;
-// reference website is https://p5js.org/reference/#/p5/createVideo, and cleaned up the code using LLM. with also https://developer.mozilla.org/en-US/docs/Web/API/HTMLMediaElement/error_event
+// p5.js createVideo() and MDN media error/play events: https://p5js.org/reference/p5/createVideo/ | https://developer.mozilla.org/en-US/docs/Web/API/HTMLMediaElement/error_event | https://developer.mozilla.org/en-US/docs/Web/API/HTMLMediaElement/play
     const video = createVideo(item.path);
     item.video = video;
     video.elt.muted = true;
@@ -104,25 +105,21 @@ function setup() {
     });
   }
 }
-// this was a fun addition to the project as in to search up each of the data, because going through the file,
-// I have to inlcude a linked catagory to the website NYU Furman center, so I had to ask for LLM help to figure out how to create a search bar and link it to the data visualization.
-// reference website is https://developer.mozilla.org/en-US/docs/Web/API/Element/blur_event, and cleaned up the code using LLM. and https://stackoverflow.com/questions/5927012/javascript-createelement-style-problem
+// DOM input creation, attributes, events, and insertion: https://developer.mozilla.org/en-US/docs/Web/API/Document/createElement | https://developer.mozilla.org/en-US/docs/Web/API/Element/setAttribute | https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/addEventListener | https://developer.mozilla.org/en-US/docs/Web/API/Node/appendChild
 function createSearchBar() {
   const style = document.createElement('style');
   style.textContent = `
-    body { margin: 0; overflow: hidden; background: #070b10; color: #eef4f7; font-family: Arial, sans-serif; }
+    body { margin: 0; overflow: hidden; background: #270927; color: #eef4f7; font-family: Arial, sans-serif; }
     #income-search {
       position: fixed; z-index: 2; top: 18px; left: 50%; width: min(380px, calc(100vw - 32px));
       transform: translateX(-50%); padding: 11px 14px; color: #eef4f7;
-      background: rgba(7, 15, 21, .88); border: 1px solid #5b8895; border-radius: 3px;
+      background: rgba(39, 13, 56, 0.88); border: 1px solid #460619; border-radius: 3px;
       box-shadow: 0 4px 24px #0008; font: 14px Arial, sans-serif; outline: none;
     }
-    #income-search:focus { border-color: #67d7e8; box-shadow: 0 0 0 2px #67d7e833, 0 4px 24px #0008; }
-    #income-search::placeholder { color: #a9c1c9; }
+    #income-search:focus { border-color: #e87067; box-shadow: 0 0 0 2px #e8c16733, 0 4px 24px #0008; }
+    #income-search::placeholder { color: #2d0505; }
   `;
   document.head.appendChild(style);
-//  I transfered files from the NYU Furman center to my local machine and then to my github repository, and then I had to figure out how to link the data files to the visualization, so I had to ask for LLM help to figure out how to do that.
-// reference website is https://developer.mozilla.org/en-US/docs/Web/API/Element/setAttribute, and cleaned up the code using LLM.
   const search = document.createElement('input');
   search.id = 'income-search';
   search.type = 'search';
@@ -134,10 +131,7 @@ function createSearchBar() {
   });
   document.body.appendChild(search);
 }
-// This is where I had to check NYU's website to get a correct link to the data files, and then I had to figure out how to load the data files into the visualization, so I had to ask for LLM's help to figure out how to do that.
-// reference website is https://developer.mozilla.org/en-US/docs/Web/API/Document/createElement, and cleaned up the code using LLM.
-// https://www.furmancenter.org/neighborhoods
-// the code gets coblicated to when adding atributes to the search bar, also how to layer the rest of the code togather.
+// DOM canvas creation and the Canvas 2D context: https://developer.mozilla.org/en-US/docs/Web/API/Document/createElement | https://developer.mozilla.org/en-US/docs/Web/API/HTMLCanvasElement/getContext
 function createIncomeAnnotationLayer() {
   incomeAnnotationCanvas = document.createElement('canvas');
   incomeAnnotationCanvas.setAttribute('aria-hidden', 'true');
@@ -149,7 +143,7 @@ function createIncomeAnnotationLayer() {
   incomeAnnotationContext = incomeAnnotationCanvas.getContext('2d');
   resizeIncomeAnnotationLayer();
 }
-// reference website is https://developer.mozilla.org/en-US/docs/Web/API/CanvasRenderingContext2D/setTransform, and cleaned up the code using LLM.
+// Canvas sizing for high-density displays and setTransform(): https://developer.mozilla.org/en-US/docs/Web/API/Window/devicePixelRatio | https://developer.mozilla.org/en-US/docs/Web/API/CanvasRenderingContext2D/setTransform
 function resizeIncomeAnnotationLayer() {
   if (!incomeAnnotationCanvas || !incomeAnnotationContext) return;
   const pixelRatio = window.devicePixelRatio || 1;
@@ -159,7 +153,7 @@ function resizeIncomeAnnotationLayer() {
   incomeAnnotationCanvas.style.height = `${windowHeight}px`;
   incomeAnnotationContext.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
 }
-// reference website is https://developer.mozilla.org/en-US/docs/Web/API/CanvasRenderingContext2D/strokeText, and cleaned up the code using LLM.
+// Canvas 2D text and rectangle drawing methods: https://developer.mozilla.org/en-US/docs/Web/API/CanvasRenderingContext2D
 function drawIncomeAnnotation(group) {
   if (!incomeAnnotationContext) return;
   const context = incomeAnnotationContext;
@@ -181,11 +175,9 @@ function drawIncomeAnnotation(group) {
     context.fillStyle = '#eef4f7';
     context.fillText(text, x, y);
   }
-// reference website is https://developer.mozilla.org/en-US/docs/Web/API/CanvasRenderingContext2D/strokeText, and cleaned up the code using LLM.
   drawLabel(`${group.name} · ${group.geography}`, windowWidth / 2, top, 'bold 14px Arial', 'center');
   drawLabel(group.records[0].year, firstYearX, top + 24, 'bold 12px Arial', 'center');
   drawLabel(group.records[1].year, secondYearX, top + 24, 'bold 12px Arial', 'center');
-// reference website is https://developer.mozilla.org/en-US/docs/Web/API/CanvasRenderingContext2D/strokeText, and cleaned up the code using LLM.
   incomeBands.forEach((band, bandIndex) => {
     const y = top + 44 + bandIndex * 17;
     context.fillStyle = incomeColors[bandIndex % incomeColors.length];
@@ -195,7 +187,8 @@ function drawIncomeAnnotation(group) {
     drawLabel(`${group.records[1].values[bandIndex]}%`, secondYearX, y, '12px Arial', 'center');
   });
 }
-//  reference website is https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API, and cleaned up the code using LLM.
+// Fetching the local CSV and reading its response: https://developer.mozilla.org/en-US/docs/Web/API/Window/fetch | https://developer.mozilla.org/en-US/docs/Web/API/Response/ok | https://developer.mozilla.org/en-US/docs/Web/API/Response/text
+// Data source: NYU Furman Center, Bushwick: https://www.furmancenter.org/neighborhoods/bushwick/
 async function loadIncomeData() {
   try {
     const response = await fetch('income_distribution_data.csv');
@@ -262,7 +255,7 @@ async function loadIncomeData() {
     console.error('Unable to load income distribution data:', error);
   }
 }
-// reference website is https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API, and cleaned up the code using LLM.
+// This is a small custom CSV parser; RFC 4180 documents the common CSV quoting and field conventions: https://www.rfc-editor.org/rfc/rfc4180
 function parseCsv(text) {
   const rows = [];
   let row = [];
@@ -303,7 +296,7 @@ function parseCsv(text) {
   }
   return rows;
 }
-// reference website is https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API, and cleaned up the code using LLM.
+// p5.js WEBGL drawing, lighting, transforms, materials, and geometry: https://p5js.org/reference/
 function draw() {
   background(7, 11, 16);
   orbitControl();
@@ -361,7 +354,7 @@ function draw() {
   pop();
   drawIncomeAnnotation(focusedGroup);
 }
-// reference website is https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API, and cleaned up the code using LLM.
+// p5.js WEBGL primitives/transforms and JavaScript Array.filter()/map()/reduce(): https://p5js.org/reference/ | https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/filter | https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/map | https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/reduce
 function drawIncomeOrbit() {
   const matchingGroups = incomeGroups.filter((group) =>
     `${group.name} ${group.geography}`.toLowerCase().includes(incomeSearch)
@@ -380,7 +373,6 @@ function drawIncomeOrbit() {
       y: 0,
       z: Math.cos(position.angle)
     };
-// reference website is https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API, and cleaned up the code using LLM.
     group.records.forEach((record, yearIndex) => {
       const side = yearIndex === 0 ? -1 : 1;
       const sideOffset = side * (focused ? incomeSegmentSize * 1.5 : incomeSegmentSize * 0.7);
@@ -446,7 +438,7 @@ function drawIncomeOrbit() {
   });
   return incomeSearch ? matchingGroups[0] || null : null;
 }
-// reference website is https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API, and cleaned up the code using LLM.
+// Custom spherical point placement uses JavaScript trigonometry: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Math
 function getIncomePosition(index) {
   const vertical = 1 - (2 * (index + 0.5)) / incomeGroups.length;
   const horizontalRadius = Math.sqrt(1 - vertical * vertical);
@@ -458,7 +450,7 @@ function getIncomePosition(index) {
     angle
   };
 }
-// reference website is https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API, and cleaned up the code using LLM.
+// Custom spherical point placement uses JavaScript trigonometry: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Math
 function getMediaPosition(index) {
   const vertical = 1 - (2 * (index + 0.5)) / archiveItems.length;
   const horizontalRadius = Math.sqrt(1 - vertical * vertical);
@@ -470,12 +462,14 @@ function getMediaPosition(index) {
   };
 }
 
+// p5.js resize callback: https://p5js.org/reference/p5/windowResized/
 function windowResized() {
   resizeCanvas(windowWidth, windowHeight);
   perspective(PI / 3, width / height, 1, 5000);
   resizeIncomeAnnotationLayer();
 }
 
+// p5.js keyboard callback and fullscreen(): https://p5js.org/reference/p5/keyPressed/ | https://p5js.org/reference/p5/fullscreen/
 function keyPressed() {
   if (key === 'f' || key === 'F') {
     fullscreen(!fullscreen());

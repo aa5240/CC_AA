@@ -1,23 +1,23 @@
 // Code references used throughout this sketch:
-// [1] p5.js shaders: https://p5js.org/reference/p5/loadShader/,
+// 1 p5.js shaders: https://p5js.org/reference/p5/loadShader/,
 //     https://p5js.org/reference/p5/shader/, https://p5js.org/reference/p5/resetShader/,
 //     https://p5js.org/reference/p5.Shader/setUniform/
-// [2] p5.js canvas and WebGL: https://p5js.org/reference/p5/createCanvas/,
+// 2 p5.js canvas and WebGL: https://p5js.org/reference/p5/createCanvas/,
 //     https://p5js.org/reference/p5/colorMode/, https://p5js.org/reference/p5/background/,
 //     https://p5js.org/reference/p5/orbitControl/, https://p5js.org/reference/p5/lights/
-// [3] p5.sound FFT and SoundFile APIs: https://github.com/processing/p5.js-sound/blob/master/lib/p5.sound.js
-// [4] p5.js math and timing: https://p5js.org/reference/p5/map/,
+// 3 p5.sound FFT and SoundFile APIs: https://github.com/processing/p5.js-sound/blob/master/lib/p5.sound.js
+// 4 p5.js math and timing: https://p5js.org/reference/p5/map/,
 //     https://p5js.org/reference/p5/min/, https://p5js.org/reference/p5/cos/,
 //     https://p5js.org/reference/p5/sin/, https://p5js.org/reference/p5/millis/,
 //     https://p5js.org/reference/p5/frameCount/
-// [5] p5.js shape drawing and transforms: https://p5js.org/reference/p5/push/,
+// 5p5.js shape drawing and transforms: https://p5js.org/reference/p5/push/,
 //     https://p5js.org/reference/p5/pop/, https://p5js.org/reference/p5/translate/,
 //     https://p5js.org/reference/p5/rotateZ/, https://p5js.org/reference/p5/noStroke/,
 //     https://p5js.org/reference/p5/fill/, https://p5js.org/reference/p5/box/,
 //     https://p5js.org/reference/p5/sphere/
-// [6] p5.js vectors and random values: https://p5js.org/reference/p5/createVector/,
+// 6 p5.js vectors and random values: https://p5js.org/reference/p5/createVector/,
 //     https://p5js.org/reference/p5.Vector/random3D/, https://p5js.org/reference/p5/random/
-// [7] p5.js controls and resizing: https://p5js.org/reference/p5/createButton/,
+// 7 p5.js controls and resizing: https://p5js.org/reference/p5/createButton/,
 //     https://p5js.org/reference/p5/createSlider/, https://p5js.org/reference/p5/windowResized/,
 //     https://p5js.org/reference/p5/resizeCanvas/
 let mSound;
@@ -31,13 +31,13 @@ const numShapes = 100;
 const audioPath = 'assets/PER_FINAL.mp3';
 
 
-// [1] Load the vertex and fragment shaders before setup.
+// 1 Load the vertex and fragment shaders before setup.
 function preload() {
   visualShader = loadShader('shaders/myShader.vert', 'shaders/myShader.frag');
 }
 
 // Initialize the canvas, sound controls, and FFT analysis.
-// [2][3][7] Set up the WebGL canvas, audio analysis, playback controls, and track.
+// 2,3,7 Set up the WebGL canvas, audio analysis, playback controls, and track.
 function setup() {
   createCanvas(windowWidth, windowHeight, WEBGL);
 
@@ -55,7 +55,7 @@ function setup() {
   volumeSlider.position(140, 20);
   volumeSlider.input(updateVolume);
 
-  mSound = loadSound(audioPath, () => { // [3] Load the sound asynchronously with callbacks.
+  mSound = loadSound(audioPath, () => { // 3 Load the sound asynchronously with callbacks.
     mSound.connect(); // Send the loaded track to speakers; FFT analyzes the master output.
     updateVolume();
 
@@ -67,7 +67,7 @@ function setup() {
   });
 }
 
-// [2]-[6] Analyze audio and render the shader-driven orbit and particles each frame.
+// 2-6 Analyze audio and render the shader-driven orbit and particles each frame.
 function draw() {
   // Dark background in HSB mode (Hue 240 = deep navy)
   background(240, 40, 10);
@@ -76,7 +76,7 @@ function draw() {
 
   let bass = 0, treble = 0;
 
-  if (mSound && mSound.isPlaying()) { // [3] Read FFT energy only during playback.
+  if (mSound && mSound.isPlaying()) { // 3 Read FFT energy only during playback.
     fft.analyze();
     bass = fft.getEnergy(20, 250) / 255;
     treble = fft.getEnergy(2000, 12000) / 255;
@@ -89,7 +89,7 @@ function draw() {
   const orbitSpeed = frameCount * 0.0028;
   const orbitRadius = min(width, height) * 0.36;
 
-  // [1][4] Pass animation time and normalized audio levels to the shader.
+  // 1,4 Pass animation time and normalized audio levels to the shader.
   shader(visualShader);
   visualShader.setUniform('u_time', millis() / 2500 * 0.7);
   visualShader.setUniform('u_bass', bass);
@@ -100,7 +100,7 @@ function draw() {
     const x = cos(angle) * orbitRadius;
     const y = sin(angle) * orbitRadius;
 
-    // [5] Isolate transforms and draw each orbiting box or sphere.
+    // 5 Isolate transforms and draw each orbiting box or sphere.
     push();
     translate(x, y, 0);
     rotateZ(-angle);
@@ -134,7 +134,7 @@ function draw() {
   }
 }
 
-// [5][6] HSB particles use p5.Vector motion and fade as their lifetime decreases.
+// 5,6 HSB particles use p5.Vector motion and fade as their lifetime decreases.
 // HSB Audio-Reactive Particle Class, this was added and troubleshooted by Visual Studio, since even LLM was getting it wrong
 class Particle {
   constructor(x, y, z, hueVal, intensity) {
@@ -160,7 +160,7 @@ class Particle {
   }
 }
 // the function had to be reorginazed
-// [3][7] Start audio in the user gesture, then toggle playback and button text.
+// 3,7 Start audio in the user gesture, then toggle playback and button text.
 async function togglePlay() {
   if (!mSound) return;
   try {
@@ -185,6 +185,6 @@ function updateVolume() {
 }
 
 function windowResized() {
-  // [7] Keep the canvas dimensions in sync with the browser window.
+  // 7 Keep the canvas dimensions in sync with the browser window.
   resizeCanvas(windowWidth, windowHeight);
 }
