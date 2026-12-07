@@ -1,0 +1,98 @@
+Indicator,2000,2006,2010,2019,2023,2024,2025
+Population,,,,,,,
+Born in New York State, ,45.50%,45.70%,42.30%,39.00%,38.10%,
+Disabled population, ,,6.70%,5.20%,11.90%,10.10%,
+Foreign-born population,33.20%,38.70%,35.70%,30.90%,31.20%,28.90%,
+Population,"120,710","123,871","140,437","127,550","94,851","107,466",
+Population aged 65+,6.70%,7.70%,7.10%,9.70%,11.50%,9.50%,
+Households,,,,,,,
+Households with children under 18 years old,53.60%,42.80%,43.30%,23.90%,12.40%,13.00%,
+Single-person households, ,26.80%,18.20%,23.80%,36.60%,29.20%,
+Race and Ethnicity,,,,,,,
+Percent Asian,2.80%,3.20%,2.90%,4.20%,6.00%,6.20%,
+Percent Black,23.40%,20.60%,19.30%,15.30%,15.80%,17.20%,
+Percent Hispanic,67.80%,70.30%,68.40%,56.30%,45.80%,39.80%,
+Percent white,3.10%,4.10%,9.00%,20.60%,26.30%,31.30%,
+Racial diversity index,0.48,0.46,0.49,0.61,0.69,0.71,
+"Income, Poverty and Ownership",,,,,,,
+Income diversity ratio, ,6.3,4.6,7.3,5.8,9.5,
+Homeownership rate,13.70%,18.70%,15.90%,14.60%,16.00%,17.10%,
+Median household income (2025$),"$44,900","$43,600","$53,150","$82,320","$84,190","$102,920",
+"Median household income, homeowners (2025$)", ,"$84,970","$84,850","$135,330","$120,540","$139,580",
+"Median household income, renters (2025$)", ,"$37,550","$47,130","$68,720","$77,370","$83,300",
+Poverty rate,38.20%,32.90%,28.50%,20.70%,19.50%,20.20%,
+"Poverty rate, population aged 65+", ,32.20%,27.00%,25.60%,33.80%,37.70%,
+"Poverty rate, population under 18 years old", ,44.80%,42.00%,36.70%,28.50%,28.40%,
+Labor Market,,,,,,,
+Labor force participation rate, ,59.00%,61.60%,71.40%,72.90%,76.40%,
+Population aged 25+ without a high school diploma, ,44.60%,39.40%,22.40%,18.50%,16.10%,
+Unemployment rate,17.20%,7.10%,10.20%,6.30%,7.50%,9.20%,
+Indicator,2000,2006,2010,2019,2023,2024,2025
+Rental Stock and Conditions,,,,,,,
+Rental vacancy rate, ,,5.20%,3.40%,3.20%,3.10%,
+"Serious housing code violations (per 1,000 privately owned rental units)", ,180.8,175.6,123.1,118.9,114.3,113.8
+Severe crowding rate (% of renter households), , ,5.40%,3.90%,4.60%,4.70%,
+"Total housing code violations (per 1,000 privately owned rental units)", ,755.9,585.6,429.3,428.3,384.3,372.8
+Median Rent,,,,,,,
+"Median rent, studios and 1-bedrooms (2025$)", , ,"$1,190","$1,520","$2,100","$2,160",
+"Median rent, 2- and 3-bedrooms (2025$)", , ,"$1,520","$1,840","$2,250","$2,380",
+"Median rent, all (2025$)","$1,150","$1,290","$1,580","$2,120","$2,180","$2,500",
+"Median rent, recent movers (2025$)", ,,"$1,790","$2,580","$2,850","$3,010",
+Change in rent (2023-2024), ,,,,3.80%,,
+Affordability,,,,,,,
+Rental units affordable at 30% AMI (% of recently available units),,,6.60%,6.40%,4.20%,5.30%,
+Rental units affordable at 80% AMI (% of recently available units),,,65.20%,42.50%,41.00%,40.90%,
+Rental units affordable at 120% AMI (% of recently available units),,,97.50%,85.10%,86.40%,89.70%,
+Rent Burden,,,,,,,
+Moderately rent-burdened households, ,23.50%,25.50%,27.10%,26.00%,17.00%,
+"Moderately rent-burdened households, low income", , ,26.80%,26.90%,31.10%,29.10%,
+"Moderately rent-burdened households, moderate income", , ,11.60%,29.70%,35.30%,34.30%,
+Severely rent-burdened households,31.90%,,35.70%,31.90%,27.90%,28.10%,
+"Severely rent-burdened households, low income", , ,45.40%,47.20%,43.70%,45.40%,
+"Severely rent-burdened households, moderate income", , ,0.60%,1.50%,3.20%,2.90%,
+Rental Subsidy,,,,,,,
+"Housing choice vouchers (% of occupied, privately owned rental units)",,,7.50%,7.20%,7.10%,8.10%,
+ndicator,2000,2006,2010,2019,2023,2024,2025
+Housing Stock,,,,,,,
+Housing units,,"42,583","47,609","53,654","47,110","46,726",
+Finance – Distress,,,,,,,
+"Notices of foreclosure rate (per 1,000 1-4 family and condo properties)",23.1,35.1,53.1,14.2,,,
+"Notices of foreclosure, all residential properties",242,277,425,112,,,
+"Notices of foreclosure, initial, 1-4 family and condo properties",102,193,211,46,,,
+"Notices of foreclosure, repeat, 1-4 family and condo properties",26,30,148,52,,,
+"Pre-foreclosure notice rate (per 1,000 1-4 family and condo properties)", , , ,67.6,49.9,,
+"Pre-foreclosure notices, 1-4 family and condo properties", , , ,467,363,,
+"Properties entering REO, 1-4 family",49,10,16,,,,
+Finance – Lending,,,,,,,
+FHA/VA-backed home purchase loans (% of home purchase loans),,1.20%,63.00%,5.00%,6.80%,12.00%,
+Higher-cost home purchase loans (% of home purchase loans),,48.40%,1.90%,3.60%,2.10%,2.30%,
+Higher-cost refinance loans (% of refinance loans),,43.60%,12.90%,2.10%,3.40%,0.00%,
+"Home purchase loan rate (per 1,000 properties)",,95.6,20.6,18.3,18.3,16.5,
+Home purchase loans in LMI tracts (% of home purchase loans),,100.00%,7.30%,100.00%,61.60%,55.60%,
+Home purchase loans to LMI borrowers (% of home purchase loans),,2.50%,100.00%,4.40%,4.20%,3.80%,
+"Refinance loan rate (per 1,000 properties)",,108.4,9.4,19.1,3.6,4.6,
+Sales – Volume,,,,,,,
+"Sales volume, 1 family building",18,33,6,7,5,5,12
+"Sales volume, 2-4 family building",286,666,161,142,189,139,155
+"Sales volume, 5+ family building",119,179,66,39,57,44,53
+"Sales volume, condominium",0,32,25,82,72,84,75
+"Sales volume, all property types",423,910,258,270,323,272,295
+Sales – Median Prices,,,,,,,
+"Median sales price per unit, 1 family building (2025$)","$320,520","$665,350","$347,860","$1,080,640","$1,491,500","$1,137,200","$980,000"
+"Median sales price per unit, 2-4 family building (2025$)","$163,760","$373,120","$238,600","$583,790","$530,240","$527,250","$562,500"
+"Median sales price per unit, 5+ family building (2025$)","$75,100","$130,430","$122,840","$274,300","$227,120","$230,370","$183,330"
+"Median sales price per unit, condominium (2025$)", ,"$564,410","$423,170","$733,210","$723,750","$752,100","$741,000"
+Sales – Housing Price Index,,,,,,,
+"Index of housing price appreciation, 1 family building",100,248.1,146.5,435.3,788.1,310.1,629.2
+"Index of housing price appreciation, 2-4 family building",100,256.2,163.7,432.8,439.3,452.6,549.5
+"Index of housing price appreciation, 5+ family building",100,217.7,223.7,566,464.1,443.7,384.8
+"Index of housing price appreciation, condominium",100,46.7,41.8,98.8,109.9,109.8,
+"Index of housing price appreciation, all property types",100,249.2,183,454.2,455,455.7,506.7
+Indicator,2000,2006,2010,2019,2023,2024,2025
+Development,,,,,,,
+Units authorized by new residential building permits,225,0,80,449,123,233,222
+Units issued new certificates of occupancy,4,568,450,"1,199",418,654,257
+Affordable Units Completed (<=50% AMI),,,,,0,245,15
+"Affordable Units Completed per capita (<=50% AMI, adjusted by 100,000 people)",,,,,0,203,12
+Density,,,,,,,
+"Population density (1,000 persons per square mile)",,48.9,55.4,50.3,37.4,42.4,

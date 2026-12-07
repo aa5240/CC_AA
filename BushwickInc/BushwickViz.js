@@ -113,11 +113,11 @@ function createSearchBar() {
     #income-search {
       position: fixed; z-index: 2; top: 18px; left: 50%; width: min(380px, calc(100vw - 32px));
       transform: translateX(-50%); padding: 11px 14px; color: #eef4f7;
-      background: rgba(39, 13, 56, 0.88); border: 1px solid #460619; border-radius: 3px;
+      background: rgba(39, 13, 56, 0.88); border: 1px solid #8e616e; border-radius: 3px;
       box-shadow: 0 4px 24px #0008; font: 14px Arial, sans-serif; outline: none;
     }
     #income-search:focus { border-color: #e87067; box-shadow: 0 0 0 2px #e8c16733, 0 4px 24px #0008; }
-    #income-search::placeholder { color: #2d0505; }
+    #income-search::placeholder { color: #d2cdcd; }
   `;
   document.head.appendChild(style);
   const search = document.createElement('input');
