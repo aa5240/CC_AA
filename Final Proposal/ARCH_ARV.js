@@ -108,7 +108,7 @@ class Flock {
       boid.update();
     }
 
-    stroke(100, 210, 255, 100);
+    stroke(100, 210, 120, 50);
     strokeWeight(1);
     for (let i = 0; i < this.boids.length; i++) {
       for (let j = i + 1; j < this.boids.length; j++) {
@@ -138,14 +138,14 @@ class Flock {
 
 class Boid {
   constructor(x, y) {
-    this.position = createVector(x, y, random(-60, 60));
+    this.position = createVector(x, y, random(-60, 30));
     this.velocity = p5.Vector.random3D().mult(1.5);
     this.acceleration = createVector(0, 0, 0);
     this.maxSpeed = 3;
     this.maxForce = 0.08;
     this.videoIndex = floor(random(videos.length));
     this.video = videos[this.videoIndex];
-    this.videoSize = random(10, 18);
+    this.videoSize = random(10, 50);
   }
 
   flock(boids, target) {
@@ -159,12 +159,12 @@ class Boid {
       if (other === this) continue;
 
       let distance = p5.Vector.dist(this.position, other.position);
-      if (distance > 0 && distance < 60) {
+      if (distance > 0 && distance < 200) {
         alignment.add(other.velocity);
         cohesion.add(other.position);
         neighbors++;
       }
-      if (distance > 0 && distance < 24) {
+      if (distance > 0 && distance < 50) {
         let away = p5.Vector.sub(this.position, other.position);
         away.div(distance);
         separation.add(away);
