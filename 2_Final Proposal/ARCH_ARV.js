@@ -1,7 +1,7 @@
 //the project is a 3D model viewer that loads multiple models and video textures, allowing users to interact with them in a 3D space. The code initializes the scene, loads models and videos, and handles user interactions such as dragging models and controlling the camera.
 // this code uses the p5.js library for rendering and handling user input, and it manages the loading and playback of video textures on 3D models. The models are scattered in a 3D space, and users can click and drag them around while also controlling the camera view with orbit controls. The code also includes error handling for model and video loading, as well as status updates displayed on the webpage.
 // Reference links for the APIs and language features used in this sketch:
-// p5.js WebGL canvas, camera, navigation, and model rendering:
+// p5.js WebGL canvas, camera, navigation, and model rendering: All of the referannce codes were run through LLM for an update when it was needed. The references are listed below:
 //   https://p5js.org/reference/p5/createCanvas/
 //   https://p5js.org/reference/p5/camera/
 //   https://p5js.org/reference/p5/orbitControl/
@@ -89,6 +89,10 @@ const orbitModels = modelNames.map((name) => ({
   position: null,
   rotation: null,
   scale: MODEL_SCALE,
+  baseRotation: null,
+  baseScale: MODEL_SCALE,
+  autoRotate: true,
+  scaleEnabled: true,
   dragDepth: 0,
   videoErrorTimer: null
 }));
@@ -103,6 +107,7 @@ let modelStatus = 'Loading models…';
 let draggedModel = null;
 let dragOffset;
 let sceneCanvas;
+let selectedModel = null;
 // Creates the full-window 3D scene, positions the models, starts video setup, and begins loading model files.
 function setup() {
   const canvas = createCanvas(windowWidth, windowHeight, WEBGL);
@@ -117,6 +122,7 @@ function setup() {
 
   scatterModels();
   orbitModels.forEach((archiveModel, index) => setupModelVideo(archiveModel, index));
+  setupObjectControls();
 
   updateStatus();
   loadNextModel(0);
@@ -141,9 +147,12 @@ function draw() {
     push();
     translate(archiveModel.position.x, archiveModel.position.y, archiveModel.position.z);
     rotateX(archiveModel.rotation.x);
-    rotateY(archiveModel.rotation.y + elapsed * 0.00008);
+    rotateY(
+      archiveModel.rotation.y +
+      (archiveModel.autoRotate ? elapsed * 0.00008 : 0)
+    );
     rotateZ(archiveModel.rotation.z);
-    scale(archiveModel.scale);
+    scale(archiveModel.scaleEnabled ? archiveModel.scale : archiveModel.baseScale);
     texture(archiveModel.video);
     noStroke();
     model(archiveModel.geometry);
@@ -173,12 +182,15 @@ function scatterModels() {
     );
 
     archiveModel.position = position;
-    archiveModel.rotation = createVector(
+    const initialRotation = createVector(
       random(-PI / 5, PI / 5),
       random(TWO_PI),
       random(-PI / 5, PI / 5)
     );
+    archiveModel.rotation = initialRotation.copy();
+    archiveModel.baseRotation = initialRotation.copy();
     archiveModel.scale = random(0.4, 0.62);
+    archiveModel.baseScale = archiveModel.scale;
   }
 }
 
@@ -313,6 +325,7 @@ function mousePressed() {
 
   draggedModel = getModelAtPointer();
   if (draggedModel) {
+    selectObject(draggedModel);
     const screenPosition = worldToScreen(
       draggedModel.position.x,
       draggedModel.position.y,
@@ -408,6 +421,165 @@ function getModelAtPointer() {
   }
 
   return closestModel;
+}
+
+// Builds the per-object control panel and connects every control to the selected model.
+function setupObjectControls() {
+  const modelSelect = document.getElementById('model-select');
+  const autoRotateToggle = document.getElementById('auto-rotate-toggle');
+  const scaleToggle = document.getElementById('scale-toggle');
+  const resetButton = document.getElementById('reset-object');
+  const rotationSliders = [
+    document.getElementById('rotation-x'),
+    document.getElementById('rotation-y'),
+    document.getElementById('rotation-z')
+  ];
+  const scaleSlider = document.getElementById('scale-slider');
+
+  if (!modelSelect) {
+    return;
+  }
+
+  modelSelect.innerHTML = '';
+  const emptyOption = document.createElement('option');
+  emptyOption.value = '-1';
+  emptyOption.textContent = 'No object selected';
+  modelSelect.appendChild(emptyOption);
+
+  for (let index = 0; index < orbitModels.length; index += 1) {
+    const option = document.createElement('option');
+    option.value = String(index);
+    option.textContent = orbitModels[index].name;
+    modelSelect.appendChild(option);
+  }
+
+  modelSelect.addEventListener('change', () => {
+    const index = Number(modelSelect.value);
+    selectObject(orbitModels[index] || null);
+  });
+
+  autoRotateToggle.addEventListener('change', () => {
+    if (selectedModel) {
+      selectedModel.autoRotate = autoRotateToggle.checked;
+    }
+  });
+
+  scaleToggle.addEventListener('change', () => {
+    if (selectedModel) {
+      selectedModel.scaleEnabled = scaleToggle.checked;
+      scaleSlider.disabled = !scaleToggle.checked;
+    }
+  });
+
+  ['x', 'y', 'z'].forEach((axis, axisIndex) => {
+    const slider = rotationSliders[axisIndex];
+    slider.addEventListener('input', () => {
+      if (!selectedModel) {
+        return;
+      }
+
+      selectedModel.rotation[axis] = radians(Number(slider.value));
+      document.getElementById(`rotation-${axis}-output`).textContent =
+        `${slider.value}\u00B0`;
+    });
+  });
+
+  scaleSlider.addEventListener('input', () => {
+    if (!selectedModel) {
+      return;
+    }
+
+    selectedModel.scale = Number(scaleSlider.value) / 100;
+    selectedModel.scaleEnabled = true;
+    scaleToggle.checked = true;
+    document.getElementById('scale-output').textContent =
+      `${scaleSlider.value}%`;
+  });
+
+  resetButton.addEventListener('click', () => {
+    if (!selectedModel) {
+      return;
+    }
+
+    selectedModel.rotation = selectedModel.baseRotation.copy();
+    selectedModel.scale = selectedModel.baseScale;
+    selectedModel.autoRotate = true;
+    selectedModel.scaleEnabled = true;
+    syncObjectControls();
+  });
+
+  selectObject(null);
+}
+
+// Selects one model and makes it available to the control panel.
+function selectObject(archiveModel) {
+  selectedModel = archiveModel;
+  syncObjectControls();
+}
+
+// Copies a selected model's settings into the HTML controls.
+function syncObjectControls() {
+  const modelSelect = document.getElementById('model-select');
+  const autoRotateToggle = document.getElementById('auto-rotate-toggle');
+  const scaleToggle = document.getElementById('scale-toggle');
+  const scaleSlider = document.getElementById('scale-slider');
+  const rotationSliders = [
+    document.getElementById('rotation-x'),
+    document.getElementById('rotation-y'),
+    document.getElementById('rotation-z')
+  ];
+
+  if (!modelSelect) {
+    return;
+  }
+
+  if (!selectedModel) {
+    modelSelect.value = '-1';
+    autoRotateToggle.disabled = true;
+    scaleToggle.disabled = true;
+    scaleSlider.disabled = true;
+    rotationSliders.forEach((slider) => {
+      slider.disabled = true;
+    });
+    document.getElementById('reset-object').disabled = true;
+    return;
+  }
+
+  modelSelect.value = String(orbitModels.indexOf(selectedModel));
+  autoRotateToggle.disabled = false;
+  scaleToggle.disabled = false;
+  scaleSlider.disabled = !selectedModel.scaleEnabled;
+  rotationSliders.forEach((slider) => {
+    slider.disabled = false;
+  });
+  document.getElementById('reset-object').disabled = false;
+
+  autoRotateToggle.checked = selectedModel.autoRotate;
+  scaleToggle.checked = selectedModel.scaleEnabled;
+
+  ['x', 'y', 'z'].forEach((axis, axisIndex) => {
+    const degrees = degreesFromRadians(selectedModel.rotation[axis]);
+    rotationSliders[axisIndex].value = String(degrees);
+    document.getElementById(`rotation-${axis}-output`).textContent =
+      `${degrees}\u00B0`;
+  });
+
+  const scalePercent = Math.round(selectedModel.scale * 100);
+  scaleSlider.value = String(constrain(scalePercent, 10, 150));
+  document.getElementById('scale-output').textContent =
+    `${constrain(scalePercent, 10, 150)}%`;
+}
+
+// Converts radians to whole-degree values for the range controls.
+function degreesFromRadians(value) {
+  let result = Math.round(degrees(value));
+  while (result > 180) {
+    result -= 360;
+  }
+  while (result < -180) {
+    result += 360;
+  }
+  return result;
 }
 
 // Refreshes the on-page counts for ready video textures and model/video errors.

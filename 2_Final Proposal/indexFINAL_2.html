@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>structural archive</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="p5.min.js"></script>
+</head>
+<body>
+  <main class="scene-hud">
+    <header>
+      <p class="eyebrow">Structural archive</p>
+      <h1>Roaming through the Archive</h1>
+      <p class="intro">Every archival video textures the orbiting architectural models.</p>
+    </header>
+    <p id="clip-status" class="status" role="status" aria-live="polite">Preparing video textures…</p>
+    <p id="model-status" class="status" role="status" aria-live="polite">Loading all 3D models…</p>
+    <section id="object-controls" aria-label="Selected object controls">
+      <label for="model-select">Selected object</label>
+      <select id="model-select">
+        <option value="-1">No object selected</option>
+      </select>
+
+      <label class="toggle-row">
+        <input id="auto-rotate-toggle" type="checkbox" checked>
+        Auto-rotate
+      </label>
+
+      <label class="toggle-row">
+        <input id="scale-toggle" type="checkbox" checked>
+        Enable scale
+      </label>
+
+      <div class="slider-row">
+        <label for="rotation-x">Rotation X</label>
+        <input id="rotation-x" type="range" min="-180" max="180" value="0">
+        <output id="rotation-x-output" for="rotation-x">0&deg;</output>
+      </div>
+
+      <div class="slider-row">
+        <label for="rotation-y">Rotation Y</label>
+        <input id="rotation-y" type="range" min="-180" max="180" value="0">
+        <output id="rotation-y-output" for="rotation-y">0&deg;</output>
+      </div>
+
+      <div class="slider-row">
+        <label for="rotation-z">Rotation Z</label>
+        <input id="rotation-z" type="range" min="-180" max="180" value="0">
+        <output id="rotation-z-output" for="rotation-z">0&deg;</output>
+      </div>
+
+      <div class="slider-row">
+        <label for="scale-slider">Scale</label>
+        <input id="scale-slider" type="range" min="10" max="150" value="50">
+        <output id="scale-output" for="scale-slider">50%</output>
+      </div>
+
+      <button id="reset-object" type="button">Reset selected object</button>
+    </section>
+    <footer>Select a model from the panel or click it · Drag to move · Shift-drag for depth · Drag empty space to orbit · Scroll to zoom · F for fullscreen</footer>
+  </main>
+  <script src="ARCH_ARV.js"></script>
+</body>
+</html>

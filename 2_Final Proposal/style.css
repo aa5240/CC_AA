@@ -24,6 +24,60 @@ body {
   background: linear-gradient(110deg, rgba(8, 10, 14, 0.88), rgba(8, 10, 14, 0.52) 78%, transparent);
 }
 
+#object-controls {
+  display: grid;
+  gap: 7px;
+  max-width: 270px;
+  margin: 12px 0;
+  padding: 12px;
+  border: 1px solid rgba(202, 234, 88, 0.35);
+  border-radius: 8px;
+  background: rgba(8, 10, 14, 0.78);
+  pointer-events: auto;
+}
+
+#object-controls select,
+#object-controls button {
+  width: 100%;
+  min-height: 30px;
+  border: 1px solid #777;
+  border-radius: 4px;
+  background: #171b20;
+  color: #f2efe9;
+}
+
+.toggle-row,
+.slider-row {
+  display: grid;
+  align-items: center;
+  color: #d8d6d1;
+  font-size: 11px;
+}
+
+.toggle-row {
+  grid-template-columns: 18px 1fr;
+}
+
+.slider-row {
+  grid-template-columns: 78px 1fr 42px;
+  gap: 6px;
+}
+
+.slider-row output {
+  text-align: right;
+  color: #caea58;
+}
+
+#object-controls input[type="range"] {
+  width: 100%;
+  accent-color: #caea58;
+}
+
+#object-controls button {
+  margin-top: 4px;
+  cursor: pointer;
+}
+
 .eyebrow {
   margin: 0 0 10px;
   color: #dfa782;
