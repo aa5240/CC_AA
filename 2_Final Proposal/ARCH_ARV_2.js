@@ -134,7 +134,9 @@ function draw() {
   if (!draggedModel) {
     orbitControl();
   }
-  noLights();
+ ambientLight(128, 128, 128);
+  directionalLight(255, 255, 255, -0.5, -1, -0.5);
+  directionalLight(255, 255, 255, 0.5, -1, 0.5);
 
   const elapsed = millis();
 
@@ -567,7 +569,7 @@ function syncObjectControls() {
   const scalePercent = Math.round(selectedModel.scale * 100);
   scaleSlider.value = String(constrain(scalePercent, 10, 150));
   document.getElementById('scale-output').textContent =
-    `${constrain(scalePercent, 10, 150)}%`;
+    `${constrain(scalePercent, 10, 300)}%`;
 }
 
 // Converts radians to whole-degree values for the range controls.

@@ -1,7 +1,9 @@
+/* Apply consistent sizing to every element. */
 * {
   box-sizing: border-box;
 }
 
+/* Fill the browser with the dark 3D scene and prevent page scrolling. */
 html,
 body {
   width: 100%;
@@ -10,9 +12,10 @@ body {
   overflow: hidden;
   background: #080a0e;
   color: #f2efe9;
-  font-family: "Segoe UI", Arial, sans-serif;
+  font-family: "Segoe UI", "Helvetica", sans-serif;
 }
 
+/* Position the information and controls above the p5.js canvas. */
 .scene-hud {
   position: fixed;
   z-index: 1;
@@ -21,9 +24,10 @@ body {
   width: min(390px, 100vw);
   padding: 24px;
   pointer-events: none;
-  background: linear-gradient(110deg, rgba(8, 10, 14, 0.88), rgba(8, 10, 14, 0.52) 78%, transparent);
+  background: linear-gradient(110deg, rgba(182, 197, 98, 0.88), rgba(194, 157, 46, 0.52) 78%, transparent);
 }
 
+/* Style the selected-object control panel and allow interaction through it. */
 #object-controls {
   display: grid;
   gap: 7px;
@@ -36,6 +40,7 @@ body {
   pointer-events: auto;
 }
 
+/* Use a consistent compact appearance for the model menu and reset button. */
 #object-controls select,
 #object-controls button {
   width: 100%;
@@ -43,14 +48,15 @@ body {
   border: 1px solid #777;
   border-radius: 4px;
   background: #171b20;
-  color: #f2efe9;
+  color: #e4ff7a;
 }
 
+/* Arrange checkbox labels and slider labels, values, and controls in rows. */
 .toggle-row,
 .slider-row {
   display: grid;
   align-items: center;
-  color: #d8d6d1;
+  color: #e4ff7a;
   font-size: 11px;
 }
 
@@ -63,11 +69,13 @@ body {
   gap: 6px;
 }
 
+/* Highlight the live value shown beside each slider. */
 .slider-row output {
   text-align: right;
   color: #caea58;
 }
 
+/* Apply the accent color to rotation and scale range sliders. */
 #object-controls input[type="range"] {
   width: 100%;
   accent-color: #caea58;
@@ -78,6 +86,7 @@ body {
   cursor: pointer;
 }
 
+/* Style the small title above the main page heading. */
 .eyebrow {
   margin: 0 0 10px;
   color: #dfa782;
@@ -87,6 +96,7 @@ body {
   text-transform: uppercase;
 }
 
+/* Style the main archive title. */
 h1 {
   margin: 0 0 10px;
   font-family: Georgia, serif;
@@ -95,6 +105,7 @@ h1 {
   line-height: 1.05;
 }
 
+/* Use consistent subdued text styles for instructions and status messages. */
 .intro,
 .status,
 footer {
@@ -107,6 +118,7 @@ footer {
   margin: 0 0 16px;
 }
 
+/* Style loading, ready, and error status text. */
 .status {
   margin: 0 0 5px;
   color: #c982df;
@@ -117,12 +129,14 @@ footer {
   color: #caea58;
 }
 
+/* Style the interaction instructions at the bottom of the HUD. */
 footer {
   margin-top: 16px;
   color: #b7b7b4;
   font-size: 11px;
 }
 
+/* Adjust the overlay for narrow phone-sized screens. */
 @media (max-width: 600px) {
   .scene-hud {
     width: 100vw;
@@ -131,6 +145,6 @@ footer {
   }
 
   h1 {
-    font-size: 26px;
+    font-size: 18px;
   }
 }

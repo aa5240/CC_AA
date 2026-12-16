@@ -4,60 +4,71 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>structural archive</title>
+  <!-- Loads the layout styles for the page and the p5.js rendering library. -->
   <link rel="stylesheet" href="style.css">
   <script src="p5.min.js"></script>
 </head>
 <body>
+  <!-- Heads-up display: title, loading status, and object controls. -->
   <main class="scene-hud">
     <header>
-      <p class="eyebrow">Structural archive</p>
-      <h1>Roaming through the Archive</h1>
+      <p class="eyebrow">Structural Archive</p>
+      <h1>Roaming through the Archive through Interactive 3D Models</h1>
       <p class="intro">Every archival video textures the orbiting architectural models.</p>
     </header>
+    <!-- Live regions report video and model loading progress. -->
     <p id="clip-status" class="status" role="status" aria-live="polite">Preparing video textures…</p>
     <p id="model-status" class="status" role="status" aria-live="polite">Loading all 3D models…</p>
+    <!-- Controls for the currently selected 3D model. -->
     <section id="object-controls" aria-label="Selected object controls">
+      <!-- Selects which loaded 3D model receives the controls below. -->
       <label for="model-select">Selected object</label>
-      <select id="model-select">
+      <select id="model-select" title="Choose a 3D model to control">
         <option value="-1">No object selected</option>
       </select>
 
+      <!-- Toggles automatic Y-axis rotation for the selected model. -->
       <label class="toggle-row">
-        <input id="auto-rotate-toggle" type="checkbox" checked>
+        <input id="auto-rotate-toggle" type="checkbox" checked title="Enable or disable automatic rotation">
         Auto-rotate
       </label>
 
+      <!-- Enables or disables the selected model's custom scale. -->
       <label class="toggle-row">
-        <input id="scale-toggle" type="checkbox" checked>
+        <input id="scale-toggle" type="checkbox" checked title="Enable or disable model scaling">
         Enable scale
       </label>
 
+      <!-- Each slider rotates the selected model around one axis. -->
       <div class="slider-row">
         <label for="rotation-x">Rotation X</label>
-        <input id="rotation-x" type="range" min="-180" max="180" value="0">
+        <input id="rotation-x" type="range" min="-180" max="180" value="0" title="Rotate the selected model around the X axis">
         <output id="rotation-x-output" for="rotation-x">0&deg;</output>
       </div>
 
       <div class="slider-row">
         <label for="rotation-y">Rotation Y</label>
-        <input id="rotation-y" type="range" min="-180" max="180" value="0">
+        <input id="rotation-y" type="range" min="-180" max="180" value="0" title="Rotate the selected model around the Y axis">
         <output id="rotation-y-output" for="rotation-y">0&deg;</output>
       </div>
 
       <div class="slider-row">
         <label for="rotation-z">Rotation Z</label>
-        <input id="rotation-z" type="range" min="-180" max="180" value="0">
+        <input id="rotation-z" type="range" min="-180" max="180" value="0" title="Rotate the selected model around the Z axis">
         <output id="rotation-z-output" for="rotation-z">0&deg;</output>
       </div>
 
+      <!-- Controls the selected model's size as a percentage. -->
       <div class="slider-row">
         <label for="scale-slider">Scale</label>
-        <input id="scale-slider" type="range" min="10" max="150" value="50">
+        <input id="scale-slider" type="range" min="10" max="300" value="50" title="Change the selected model's size">
         <output id="scale-output" for="scale-slider">50%</output>
       </div>
 
-      <button id="reset-object" type="button">Reset selected object</button>
+      <!-- Restores the selected model's original rotation, scale, and auto-rotation setting. -->
+      <button id="reset-object" type="button" title="Reset the selected model to its starting values">Reset selected object</button>
     </section>
+    <!-- Lists mouse, keyboard, and drag controls for the 3D scene. -->
     <footer>Select a model from the panel or click it · Drag to move · Shift-drag for depth · Drag empty space to orbit · Scroll to zoom · F for fullscreen</footer>
   </main>
   <script src="ARCH_ARV_2.js"></script>
