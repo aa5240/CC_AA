@@ -53,6 +53,7 @@ const eyeIndices = new Set([
 ]);
 const noseIndices = new Set([1, 2, 4, 5, 6, 19, 94, 98]);
 
+// Lists the local clips used as the background and landmark video textures.
 let videoNames = [
   'DSCN1718', 'DSCN1719', 'DSCN1720', 'DSCN1721', 'DSCN1723', 'DSCN1724', 'DSCN1725',
   'DSCN1726', 'DSCN1727', 'DSCN1728', 'DSCN1729', 'DSCN1730', 'DSCN1731', 'DSCN1733', 
@@ -63,6 +64,7 @@ let nextBackgroundSwitch = 0;
 const BACKGROUND_SWITCH_INTERVAL = 5000;
 
 // 1,5,6,7,12 Initialize webcam, video textures, audio, and both tracking models.
+// Builds the canvas and media/audio resources, then starts FaceMesh and HandPose detection.
 async function setup() {
   let sketchCanvas = createCanvas(windowWidth, windowHeight, WEBGL);
   sketchCanvas.elt.style.position = 'fixed';
@@ -107,16 +109,19 @@ async function setup() {
   handPoseModel.detectStart(video, gotHands);
 }
 
+// Receives FaceMesh detection results and keeps the latest face landmarks for draw().
 function gotFaces(results) {
   // 1 Store the latest array of detected faces from the model callback.
   faces = results;
 }
 
+// Receives HandPose detection results and keeps the latest hand landmarks for draw().
 function gotHands(results) {
   // 12 Store the latest array of detected hands from the model callback.
   hands = results;
 }
 
+// Selects a different local clip and displays it as a full-window background video.
 function setRandomBackgroundVideo() {
   if (videos.length === 0) {
     return;
@@ -145,6 +150,7 @@ function setRandomBackgroundVideo() {
 }
 
 // 8,9 p5.js calls draw() repeatedly; math and WebGL APIs position the visuals.
+// Animates the background, maps face landmarks to video-textured shapes, and draws hand markers.
 function draw() {
   clear();
   if (videos.length > 0 && millis() >= nextBackgroundSwitch) {
@@ -232,6 +238,7 @@ function draw() {
 }
 
 // Helper function: Assigns valid video array elements to eyes, nose, mouth, and cheeks
+// Returns a video texture chosen for the facial region containing the supplied landmark index.
 function getRegionVideo(index) {
   // 11 Use landmark Set membership to choose an existing video texture.
   if (mouthIndices.has(index)) {
@@ -246,6 +253,7 @@ function getRegionVideo(index) {
 }
 
 // 7,10 Start audio in response to a user click, as required by browser audio policies.
+// Starts the synthesized audio on the first click so browser audio permissions are satisfied.
 function mousePressed() {
   userStartAudio();
   if (!isAudioStarted) {
@@ -254,6 +262,7 @@ function mousePressed() {
   }
 }
 
+// Resizes the rendering canvas to match the browser window.
 function windowResized() {
   // 10 Keep the p5 canvas sized to the browser window.
   resizeCanvas(windowWidth, windowHeight);

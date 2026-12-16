@@ -1,4 +1,4 @@
-// cleaned up the code with the help of LLM.
+// Stores projector mapping surfaces, their drawing state, clock-based visuals, and word placement.
 let pMapper;
 let quad0, quad1; // two surfaces
 let centerColors = [];
@@ -9,6 +9,7 @@ let ySpeed = [];
 const numCircles = 60; // max # of seconds
 let c = []; // for colors
 let spacing = 20; // Distance between tick points
+// Supplies the month, weekday, and date text randomly shown on the first mapped surface.
 let words = ['January', 'February', 'March', 'April', 'May', 'June',
   'July', 'August', 'September', 'October', 'November', 'December', "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday",
   '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23', '24', '25', '26', '27', '28', '29', '30', '31'];
@@ -19,11 +20,13 @@ let activeWords = []; // Global array to hold word positions
 // Texture 2 variables
 let pos = 0;
 let myAnimation;
+// Defines color palettes used by the animated backgrounds and text.
 const b = ["#F44336", "#8BC34A", "#03A9F4"];
 const f = ["#FF9800", "#FF0C94", "#F7FF96"];
 
 
 // LLM recommended switching to async function setup() to avoid errors with pMapper
+// Creates two projection-mapped surfaces and initializes the visual content for each.
 async function setup() {
     createCanvas(windowWidth, windowHeight, WEBGL);
   position = floor(random(0, words.length - wordCount));
@@ -40,6 +43,7 @@ async function setup() {
     ahmadSetup2();
 }
 
+// Clears the main canvas and draws both offscreen sketches onto their mapped surfaces.
 function draw() {
     background(0);
     quad0.displaySketch(ahmadTexture1);
@@ -50,6 +54,7 @@ function draw() {
 
 /* First Texture/Sketch */
 // Helper function to pick new words and positions
+// Chooses ten random words and assigns each a random position and text size.
 function updateWords() {
   activeWords = [];
   for (let i = 0; i < 10; i++) {
@@ -63,6 +68,7 @@ function updateWords() {
 }
 
 
+// Prepares the color set used to draw the flower-like graphic on the second surface.
 function ahmadSetup2() {
   // 2. Array of custom colors (flowery)
   centerColors = [
@@ -73,6 +79,7 @@ function ahmadSetup2() {
   ];
 }
 
+// Draws a flower-like shape onto the second offscreen buffer, changing its color by minute.
 function ahmadTexture2(pg) {
   // 3. Draw everything to the offscreen buffer using "pg."
   pg.background(255, 209, 220);
@@ -90,6 +97,7 @@ function ahmadTexture2(pg) {
   // 4. Render the mapped surfaces to the canvas
 }
 
+// Creates random circle colors and initializes the first surface's floating words.
 function ahmadSetup1() {
   c = [];
   for (let i = 0; i < numCircles; i++) {
@@ -98,6 +106,7 @@ function ahmadSetup1() {
   updateWords(); // Initialize first set of words
 }
 
+// Draws the clock-driven grid, seconds, minutes, hours, border, and animated words.
 function ahmadTexture1(pg) {
   pg.push(); // 1. Start main buffer state
 
@@ -190,6 +199,7 @@ function ahmadTexture1(pg) {
   pg.pop(); // End main buffer state cleanly
 }
 
+// Handles projection calibration and map load/save, plus fullscreen, through keyboard shortcuts.
 function keyPressed() {
     switch (key) {
         case "c":
@@ -209,5 +219,6 @@ function keyPressed() {
     }
 }
 
+// Resizes the main canvas when the browser window changes dimensions.
 function windowResized() {
     resizeCanvas(windowWidth, windowHeight); }

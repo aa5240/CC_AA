@@ -20,6 +20,7 @@
 // 7 p5.js controls and resizing: https://p5js.org/reference/p5/createButton/,
 //     https://p5js.org/reference/p5/createSlider/, https://p5js.org/reference/p5/windowResized/,
 //     https://p5js.org/reference/p5/resizeCanvas/
+// Holds the loaded audio, FFT analyzer, shader, active particles, and audio controls.
 let mSound;
 let fft;
 let visualShader;
@@ -27,17 +28,20 @@ let particles = [];
 let playButton;
 let volumeSlider;
 
+// Sets the number of orbiting shapes and the path to the audio track.
 const numShapes = 100;
 const audioPath = 'assets/PER_FINAL.mp3';
 
 
 // 1 Load the vertex and fragment shaders before setup.
+// Loads the GPU shader files before the p5.js scene is initialized.
 function preload() {
   visualShader = loadShader('shaders/myShader.vert', 'shaders/myShader.frag');
 }
 
 // Initialize the canvas, sound controls, and FFT analysis.
 // 2,3,7 Set up the WebGL canvas, audio analysis, playback controls, and track.
+// Creates the scene, audio controls, FFT analyzer, and loads the track.
 function setup() {
   createCanvas(windowWidth, windowHeight, WEBGL);
 
@@ -68,6 +72,7 @@ function setup() {
 }
 
 // 2-6 Analyze audio and render the shader-driven orbit and particles each frame.
+// Updates audio-reactive shader uniforms, draws orbiting shapes, and advances particles.
 function draw() {
   // Dark background in HSB mode (Hue 240 = deep navy)
   background(240, 40, 10);
@@ -136,7 +141,9 @@ function draw() {
 
 // 5,6 HSB particles use p5.Vector motion and fade as their lifetime decreases.
 // HSB Audio-Reactive Particle Class, this was added and troubleshooted by Visual Studio, since even LLM was getting it wrong
+// Represents a short-lived audio-reactive box that moves outward and fades away.
 class Particle {
+  // Starts a particle at the supplied position with velocity and color based on audio.
   constructor(x, y, z, hueVal, intensity) {
     this.pos = createVector(x, y, z);
     this.vel = p5.Vector.random3D().mult(random(0.7, 2.1) * intensity);
@@ -144,11 +151,13 @@ class Particle {
     this.hue = hueVal;
   }
 
+  // Moves the particle and reduces its remaining lifetime.
   update() {
     this.pos.add(this.vel);
     this.life -= 1.4;
   }
 
+  // Renders the particle with transparency based on its remaining lifetime.
   draw() {
     push();
     translate(this.pos.x, this.pos.y, this.pos.z);
@@ -161,6 +170,7 @@ class Particle {
 }
 // the function had to be reorginazed
 // 3,7 Start audio in the user gesture, then toggle playback and button text.
+// Starts or pauses the track from the user's button click and updates the button label.
 async function togglePlay() {
   if (!mSound) return;
   try {
@@ -177,6 +187,7 @@ async function togglePlay() {
   }
 }
 // I added teh volume toggle, since I was not sure if it was playing or not
+// Applies the volume slider's 0–100 value to the loaded track.
 function updateVolume() {
   // [3][7] Apply the slider's normalized value to the SoundFile amplitude.
   if (mSound && volumeSlider) {
@@ -184,6 +195,7 @@ function updateVolume() {
   }
 }
 
+// Resizes the WebGL canvas when the browser window changes dimensions.
 function windowResized() {
   // 7 Keep the canvas dimensions in sync with the browser window.
   resizeCanvas(windowWidth, windowHeight);

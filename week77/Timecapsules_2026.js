@@ -2,10 +2,12 @@
 // personal exploration of p5.js 3D capabilities, inspired by p5.js forums and examples, with additional features for user interaction and control.
 // timecapsule project, 2026, by Ahmad and N13886660, exploring 3D video mapping and interactive controls in a web environment.
 // while mainting actual video footage taken by Ahmad.
+// Stores each orbiting video cube, its movement settings, and the current selection.
 let shapeObjects = [];
 let videos = [];
 let selectedShape = null;
 
+// Lists the local video clips loaded and assigned to the orbiting cubes.
 let videoNames = [
   'DSCN1718', 'DSCN1719', 'DSCN1720', 'DSCN1721', 'DSCN1723', 'DSCN1724', 'DSCN1725',
   'DSCN1726', 'DSCN1727', 'DSCN1728', 'DSCN1729', 'DSCN1730', 'DSCN1731', 'DSCN1733', 
@@ -14,6 +16,7 @@ let videoNames = [
   'DSCN1411', 'DSCN1412', 'DSCN1413'
 ];
 
+// Creates the WebGL canvas, loads video clips, and initializes their orbit properties.
 async function setup() {
   createCanvas(windowWidth, windowHeight, WEBGL);
 
@@ -46,6 +49,7 @@ async function setup() {
   }
 }
 
+// Updates camera and keyboard controls, then renders and animates each video cube.
 function draw() {
   background(0);
 
@@ -89,6 +93,7 @@ function draw() {
 }
 // code refrance link: https://github.com/Chelsea-Thompto-Teaching-Examples/game-movement-p5js, updated by LLM: Use keyIsDown for continuous movement
 // Continuous key controls for moving shapes smoothly, code adapted from p5.js forums: Use keyIsDown for continuous movement, updated by LLM
+// Moves the selected cube, or all cubes when none is selected, while movement keys are held.
 function handleKeyMovement() {
   let moveSpeed = 5;
 
@@ -110,6 +115,7 @@ function handleKeyMovement() {
 }
 // function taken from projection mapping example, adapted by LLM: Use mousePressed to select shapes and mouseDragged to adjust orbit radius
 // Single key press event handler (Fullscreen toggle)
+// Toggles fullscreen presentation when the user presses F.
 function keyPressed() {
   // Press 'F' or 'f' to toggle full screen presentation mode
   if (key === 'f' || key === 'F') {
@@ -119,6 +125,7 @@ function keyPressed() {
 }
 // Mouse interaction for selecting and dragging shapes, code adapted from p5.js forums: Use mousePressed and mouseDragged for interactive shape manipulation
 // Select a shape when clicked
+// Selects an orbit cube under the pointer for keyboard and drag controls.
 function mousePressed() {
   let cX = mouseX - width / 2;
   let cY = mouseY - height / 2;
@@ -133,6 +140,7 @@ function mousePressed() {
 }
 // these functions are the ones in the forum, but they are the most active out of all the functions.
 // Drag selected shape to expand or shrink its orbit radius
+// Adjusts the selected cube's orbit radius and vertical position as the pointer moves.
 function mouseDragged() {
   if (selectedShape) {
     selectedShape.orbitRadius += (mouseX - pmouseX);
@@ -141,11 +149,13 @@ function mouseDragged() {
 }
 
 // Release selection
+// Clears the selected cube when the pointer is released.
 function mouseReleased() {
   selectedShape = null;
 }
 // code found in p5.js forums: Use mouseWheel for interactive shape resizing, updated by LLM
 // Resize shape under cursor using mouse wheel / trackpad scroll
+// Resizes the cube under the pointer and prevents the page from scrolling when resized.
 function mouseWheel(event) {
   let cX = mouseX - width / 2;
   let cY = mouseY - height / 2;

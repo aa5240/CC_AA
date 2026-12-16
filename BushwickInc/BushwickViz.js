@@ -3,6 +3,7 @@
 // composing an undertanding of a verity of locations in brooklyn, and the income distribution of specfic neighborhoods mention in NYU's Furman center study.
 // it was a diffuclt process to compose any visable 3D code that is contemprary in some capacity, but with the help of machine learning and some guidelines it was possible.abs(n)
 
+// Lists the local video assets used as textures in the media orbit.
 const videoFiles = [
   'DSCN1416.mp4',
   'DSCN1417.mp4',
@@ -20,11 +21,13 @@ const videoFiles = [
   'DSCN1725.mp4'
 ];
 // Project asset list; Array.from() reference: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/from
+// Generates the sequential photo filenames used by the archive.
 const imageFiles = Array.from({ length: 44 }, (_, index) =>
   `DSCN${1740 + index}.JPG`
 );
 // determing what orbit radius and media size to use was a process of trial and error, 
 // I had to try many different values to get the right look and feel for the orbit and media items.
+// Sets the layout dimensions and color palette for the media and income orbits.
 const orbitRadius = 780;
 const mediaSize = 120;
 const incomeOrbitRadius = orbitRadius + 110;
@@ -33,6 +36,7 @@ const incomeColors = ['#008c9e', '#2678ad', '#5662ad', '#93409a', '#c94e75', '#c
 // had to ask for LLM how to render the income data in a 3D orbit.
 // typed the code a few times and then asked for help to clean it up and make it more efficient.
 // Array.map() reference for building the media-item records: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/map
+// Combines video and photo metadata into records that the scene can load and render.
 let archiveItems = [
   ...videoFiles.map((filename) => ({
     filename,
@@ -50,6 +54,7 @@ let archiveItems = [
   }))
   // Income data source: NYU Furman Center, Bushwick: https://www.furmancenter.org/neighborhoods/bushwick/
 ];
+// Holds parsed income data, grouped chart values, search state, and the 2D annotation canvas.
 let incomeRecords = [];
 let incomeGroups = [];
 let incomeBands = [];
@@ -59,6 +64,7 @@ let incomeSearch = '';
 let incomeAnnotationCanvas;
 let incomeAnnotationContext;
 
+// Loads each photo asset and stores the resulting image on its archive record.
 function loadPhotos() {
   for (const item of archiveItems) {
     if (item.type !== 'PHOTO') continue;
@@ -73,6 +79,7 @@ function loadPhotos() {
 }
 
 // p5.js createCanvas(), camera(), and perspective(): https://p5js.org/reference/p5/createCanvas/ | https://p5js.org/reference/p5/camera/ | https://p5js.org/reference/p5/perspective/
+// Initializes the 3D canvas, search and annotation UI, income data, and local video assets.
 function setup() {
   loadPhotos();
   const canvas = createCanvas(windowWidth, windowHeight, WEBGL);
@@ -106,6 +113,7 @@ function setup() {
   }
 }
 // DOM input creation, attributes, events, and insertion: https://developer.mozilla.org/en-US/docs/Web/API/Document/createElement | https://developer.mozilla.org/en-US/docs/Web/API/Element/setAttribute | https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/addEventListener | https://developer.mozilla.org/en-US/docs/Web/API/Node/appendChild
+// Adds a searchable input for finding and highlighting a place in the income orbit.
 function createSearchBar() {
   const style = document.createElement('style');
   style.textContent = `
@@ -132,6 +140,7 @@ function createSearchBar() {
   document.body.appendChild(search);
 }
 // DOM canvas creation and the Canvas 2D context: https://developer.mozilla.org/en-US/docs/Web/API/Document/createElement | https://developer.mozilla.org/en-US/docs/Web/API/HTMLCanvasElement/getContext
+// Creates a transparent 2D overlay for income labels and sizes it for the current display.
 function createIncomeAnnotationLayer() {
   incomeAnnotationCanvas = document.createElement('canvas');
   incomeAnnotationCanvas.setAttribute('aria-hidden', 'true');
@@ -144,6 +153,7 @@ function createIncomeAnnotationLayer() {
   resizeIncomeAnnotationLayer();
 }
 // Canvas sizing for high-density displays and setTransform(): https://developer.mozilla.org/en-US/docs/Web/API/Window/devicePixelRatio | https://developer.mozilla.org/en-US/docs/Web/API/CanvasRenderingContext2D/setTransform
+// Resizes the annotation overlay and scales its drawing context for high-density screens.
 function resizeIncomeAnnotationLayer() {
   if (!incomeAnnotationCanvas || !incomeAnnotationContext) return;
   const pixelRatio = window.devicePixelRatio || 1;
@@ -154,6 +164,7 @@ function resizeIncomeAnnotationLayer() {
   incomeAnnotationContext.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
 }
 // Canvas 2D text and rectangle drawing methods: https://developer.mozilla.org/en-US/docs/Web/API/CanvasRenderingContext2D
+// Displays the selected place's year labels and income-band percentages in the overlay.
 function drawIncomeAnnotation(group) {
   if (!incomeAnnotationContext) return;
   const context = incomeAnnotationContext;
@@ -166,6 +177,7 @@ function drawIncomeAnnotation(group) {
   const firstYearX = left + tableWidth * 0.66;
   const secondYearX = left + tableWidth * 0.84;
 
+  // Draws outlined, readable text in the income annotation panel.
   function drawLabel(text, x, y, font, align) {
     context.font = font;
     context.textAlign = align || 'left';
@@ -189,6 +201,7 @@ function drawIncomeAnnotation(group) {
 }
 // Fetching the local CSV and reading its response: https://developer.mozilla.org/en-US/docs/Web/API/Window/fetch | https://developer.mozilla.org/en-US/docs/Web/API/Response/ok | https://developer.mozilla.org/en-US/docs/Web/API/Response/text
 // Data source: NYU Furman Center, Bushwick: https://www.furmancenter.org/neighborhoods/bushwick/
+// Fetches and validates the income CSV, groups records by place, and prepares chart colors.
 async function loadIncomeData() {
   try {
     const response = await fetch('income_distribution_data.csv');
@@ -256,6 +269,7 @@ async function loadIncomeData() {
   }
 }
 // This is a small custom CSV parser; RFC 4180 documents the common CSV quoting and field conventions: https://www.rfc-editor.org/rfc/rfc4180
+// Parses comma-separated rows while supporting quoted fields, escaped quotes, and line breaks.
 function parseCsv(text) {
   const rows = [];
   let row = [];
@@ -297,6 +311,7 @@ function parseCsv(text) {
   return rows;
 }
 // p5.js WEBGL drawing, lighting, transforms, materials, and geometry: https://p5js.org/reference/
+// Renders the orbiting media and income data, then draws any active search annotation.
 function draw() {
   background(7, 11, 16);
   orbitControl();
@@ -355,6 +370,7 @@ function draw() {
   drawIncomeAnnotation(focusedGroup);
 }
 // p5.js WEBGL primitives/transforms and JavaScript Array.filter()/map()/reduce(): https://p5js.org/reference/ | https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/filter | https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/map | https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/reduce
+// Draws each place's income bands around the orbit and highlights matching search results.
 function drawIncomeOrbit() {
   const matchingGroups = incomeGroups.filter((group) =>
     `${group.name} ${group.geography}`.toLowerCase().includes(incomeSearch)
@@ -439,6 +455,7 @@ function drawIncomeOrbit() {
   return incomeSearch ? matchingGroups[0] || null : null;
 }
 // Custom spherical point placement uses JavaScript trigonometry: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Math
+// Returns a normalized 3D point for positioning an income group around the sphere.
 function getIncomePosition(index) {
   const vertical = 1 - (2 * (index + 0.5)) / incomeGroups.length;
   const horizontalRadius = Math.sqrt(1 - vertical * vertical);
@@ -451,6 +468,7 @@ function getIncomePosition(index) {
   };
 }
 // Custom spherical point placement uses JavaScript trigonometry: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Math
+// Returns a 3D orbit position for a photo or video based on its order in the archive.
 function getMediaPosition(index) {
   const vertical = 1 - (2 * (index + 0.5)) / archiveItems.length;
   const horizontalRadius = Math.sqrt(1 - vertical * vertical);
@@ -463,6 +481,7 @@ function getMediaPosition(index) {
 }
 
 // p5.js resize callback: https://p5js.org/reference/p5/windowResized/
+// Updates the WebGL canvas, camera perspective, and income annotation layer after resizing.
 function windowResized() {
   resizeCanvas(windowWidth, windowHeight);
   perspective(PI / 3, width / height, 1, 5000);
@@ -470,6 +489,7 @@ function windowResized() {
 }
 
 // p5.js keyboard callback and fullscreen(): https://p5js.org/reference/p5/keyPressed/ | https://p5js.org/reference/p5/fullscreen/
+// Toggles fullscreen display when the user presses F.
 function keyPressed() {
   if (key === 'f' || key === 'F') {
     fullscreen(!fullscreen());

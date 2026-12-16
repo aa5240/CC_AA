@@ -1,7 +1,42 @@
-// Array to hold shape objects and videos: the work entials videos in a 3D orbiting ring with interactive controls.
-// personal exploration of p5.js 3D capabilities, inspired by p5.js forums and examples, with additional features for user interaction and control.
-// timecapsule project, 2026, by Ahmad and N13886660, exploring 3D video mapping and interactive controls in a web environment.
-// while mainting actual video footage taken by Ahmad.
+// API and algorithm references used by this sketch:
+// p5.js WebGL rendering, transforms, lighting, and geometry:
+//   https://p5js.org/reference/p5/createCanvas/
+//   https://p5js.org/reference/p5/orbitControl/
+//   https://p5js.org/reference/p5/push/
+//   https://p5js.org/reference/p5/pop/
+//   https://p5js.org/reference/p5/translate/
+//   https://p5js.org/reference/p5/texture/
+//   https://p5js.org/reference/p5/box/
+//   https://p5js.org/reference/p5/lights/
+//   https://p5js.org/reference/p5/ambientLight/
+//   https://p5js.org/reference/p5/directionalLight/
+// p5.js video, vectors, math, input, and interface:
+//   https://p5js.org/reference/p5/createVideo/
+//   https://p5js.org/reference/p5/createVector/
+//   https://github.com/processing/p5.js/blob/main/src/math/p5.Vector.js
+//   https://p5js.org/reference/p5/random/
+//   https://p5js.org/reference/p5/dist/
+//   https://p5js.org/reference/p5/constrain/
+//   https://p5js.org/reference/p5/createDiv/
+//   https://p5js.org/reference/p5/keyIsDown/
+//   https://p5js.org/reference/p5/keyPressed/
+//   https://p5js.org/reference/p5/mousePressed/
+//   https://p5js.org/reference/p5/mouseDragged/
+//   https://p5js.org/reference/p5/mouseMoved/
+//   https://p5js.org/reference/p5/mouseReleased/
+//   https://p5js.org/reference/p5/mouseWheel/
+//   https://p5js.org/reference/p5/fullscreen/
+//   https://p5js.org/reference/p5/windowResized/
+//   https://p5js.org/reference/p5/resizeCanvas/
+// Flocking behavior (separation, alignment, cohesion):
+//   https://www.red3d.com/cwr/boids/
+// Browser media and element styling:
+//   https://developer.mozilla.org/en-US/docs/Web/API/HTMLMediaElement
+//   https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/style
+// Reference for the movement example adapted in handleKeyMovement():
+//   https://github.com/Chelsea-Thompto-Teaching-Examples/game-movement-p5js
+
+// Stores the orbit-shape records, video elements, selected shape, and flock simulation state.
 let shapeObjects = [];
 let videos = [];
 let selectedShape = null;
@@ -10,6 +45,7 @@ let lastFlockSpawn;
 const MAX_FLOCK_SIZE = 160;
 const FLOCK_SPACING = 16;
 
+// Video filenames loaded from the local assets folder and assigned to shapes and boids.
 let videoNames = [
   'DSCN1718', 'DSCN1719', 'DSCN1720', 'DSCN1721', 'DSCN1723', 'DSCN1724', 'DSCN1725',
   'DSCN1726', 'DSCN1727', 'DSCN1728', 'DSCN1729', 'DSCN1730', 'DSCN1731', 'DSCN1733', 
@@ -18,6 +54,7 @@ let videoNames = [
   'DSCN1411', 'DSCN1412', 'DSCN1413'
 ];
 
+// Creates the WebGL scene, instruction label, muted video elements, and orbit-shape records.
 function setup() {
   createCanvas(windowWidth, windowHeight, WEBGL);
   noStroke();
@@ -69,6 +106,7 @@ function setup() {
   }
 }
 
+// Renders the scene each frame, applies camera controls and lighting, and updates the flock.
 function draw() {
   background(0);
 
@@ -85,21 +123,26 @@ function draw() {
   flock.run(createVector(mouseX - width / 2, mouseY - height / 2, 0));
 }
 
+// Keeps the canvas dimensions matched to the browser window.
 function windowResized() {
   resizeCanvas(windowWidth, windowHeight);
 }
 
+// Manages the collection of boids and renders their movement and connecting lines.
 class Flock {
+  // Starts with an empty flock.
   constructor() {
     this.boids = [];
   }
 
+  // Adds a boid at the given scene coordinates, up to MAX_FLOCK_SIZE.
   addBoid(x, y) {
     if (this.boids.length < MAX_FLOCK_SIZE) {
       this.boids.push(new Boid(x, y));
     }
   }
 
+  // Updates flock behavior and draws nearby connections and ready video-textured boids.
   run(target) {
     for (let boid of this.boids) {
       boid.flock(this.boids, target);
@@ -136,7 +179,9 @@ class Flock {
   }
 }
 
+// Represents one video-textured moving agent in the flock simulation.
 class Boid {
+  // Initializes this boid's position, movement limits, and randomly chosen video texture.
   constructor(x, y) {
     this.position = createVector(x, y, random(-60, 30));
     this.velocity = p5.Vector.random3D().mult(1.5);
@@ -148,6 +193,7 @@ class Boid {
     this.videoSize = random(10, 50);
   }
 
+  // Calculates separation, alignment, cohesion, and attraction steering forces.
   flock(boids, target) {
     let separation = createVector(0, 0, 0);
     let alignment = createVector(0, 0, 0);
@@ -195,6 +241,7 @@ class Boid {
     this.acceleration.add(towardMouse);
   }
 
+  // Applies accumulated steering to velocity and position, then clears acceleration.
   update() {
     this.velocity.add(this.acceleration).limit(this.maxSpeed);
     this.position.add(this.velocity);
@@ -204,6 +251,7 @@ class Boid {
 
 // code refrance link: https://github.com/Chelsea-Thompto-Teaching-Examples/game-movement-p5js, updated by LLM: Use keyIsDown for continuous movement
 // Continuous key controls for moving shapes smoothly, code adapted from p5.js forums: Use keyIsDown for continuous movement, updated by LLM
+// Moves the selected shape, or all shape records if none is selected, while movement keys are held.
 function handleKeyMovement() {
   let moveSpeed = 5;
 
@@ -225,6 +273,7 @@ function handleKeyMovement() {
 }
 // function taken from projection mapping example, adapted by LLM: Use mousePressed to select shapes and mouseDragged to adjust orbit radius
 // Single key press event handler (Fullscreen toggle)
+// Toggles fullscreen presentation when the user presses F.
 function keyPressed() {
   // Press 'F' or 'f' to toggle full screen presentation mode
   if (key === 'f' || key === 'F') {
@@ -234,6 +283,7 @@ function keyPressed() {
 }
 // Mouse interaction for selecting and dragging shapes, code adapted from p5.js forums: Use mousePressed and mouseDragged for interactive shape manipulation
 // Select a shape when clicked
+// Selects the first shape record under the pointer for subsequent keyboard and drag controls.
 function mousePressed() {
   let cX = mouseX - width / 2;
   let cY = mouseY - height / 2;
@@ -250,6 +300,7 @@ function mousePressed() {
 }
 // these functions are the ones in the forum, but they are the most active out of all the functions.
 // Drag selected shape to expand or shrink its orbit radius
+// Drags a selected shape to adjust its orbit position; otherwise adds flock along the pointer path.
 function mouseDragged() {
   if (selectedShape) {
     selectedShape.orbitRadius += (mouseX - pmouseX);
@@ -259,12 +310,14 @@ function mouseDragged() {
   }
 }
 
+// Adds flock members as the pointer moves when no shape is selected.
 function mouseMoved() {
   if (!selectedShape) {
     addFlockAlongMouse();
   }
 }
 
+// Adds boids at regular intervals along the pointer path, stopping at the flock size limit.
 function addFlockAlongMouse() {
   let current = createVector(mouseX - width / 2, mouseY - height / 2);
   if (!lastFlockSpawn) {
@@ -284,11 +337,13 @@ function addFlockAlongMouse() {
 }
 
 // Release selection
+// Clears the current shape selection when the pointer is released.
 function mouseReleased() {
   selectedShape = null;
 }
 // code found in p5.js forums: Use mouseWheel for interactive shape resizing, updated by LLM
 // Resize shape under cursor using mouse wheel / trackpad scroll
+// Resizes the shape record under the pointer and prevents page scrolling when a shape is hit.
 function mouseWheel(event) {
   let cX = mouseX - width / 2;
   let cY = mouseY - height / 2;

@@ -1,7 +1,9 @@
-let shapes = []; // Array to hold shape objects
+// Stores each 3D shape's position and type so setup, drawing, and mouse input can share them.
+let shapes = [];
 // the project goes after the whole window and screen for a more immersive experience, with the shapes orbiting around the center of the screen. 
 // The user can interact with the shapes by clicking to add new ones, and they will continuously rotate for a dynamic visual effect.
 
+// Creates the full-window WebGL canvas and initializes the shader and clock-based dimensions.
 function setup() {
   createCanvas(windowWidth, windowHeight, WEBGL);
 
@@ -27,6 +29,7 @@ function setup() {
 }
 // Based  off of the shader example from https://p5js.org/examples/3d-shader.html, adapting to a new set of colors soon.
 // they keep glitching everytime I try to add a new color, so I will keep it simple for now. I will try to add more colors later.
+// Runs as the shader's color callback and smoothly blends the output between cyan and orange.
 function shaderCallback() {
   // shaderCallback runs on the GPU. millis() gives ms since start; multiply by 0.001 for seconds.
   let t = millis() * 0.001;
@@ -49,6 +52,7 @@ function shaderCallback() {
   finalColor.end();
 }
 // Trying to create a dynamic array of 3D shapes, creating an orbit of shapes that can be rotated and viewed from different angles. The shapes are randomly generated and can be added to the scene by clicking the mouse. The user can orbit around the shapes using mouse controls, and the shapes will continuously rotate for a dynamic visual effect.
+// Renders all stored shapes with the animated shader and lets the user orbit the 3D scene.
 function draw() {
   // adding my shader without a background to create a dynamic effect of the shapes blending with the background.
   shader(myShader);
@@ -85,6 +89,7 @@ function draw() {
 }
 // code link is https://p5js.org/reference/p5/loadShader/, updated by LLM: Use shader() for dynamic color effects
 // Add a new position and random shape type on click, updated by LLM: Use mousePressed for interactive shape addition
+// Adds a randomly positioned torus, box, sphere, or cone when the user clicks.
 function mousePressed() {
   let shapeTypes = ['torus', 'box', 'sphere', 'cone'];
 

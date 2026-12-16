@@ -1,305 +1,503 @@
-// Array to hold shape objects and videos: the work entials videos in a 3D orbiting ring with interactive controls.
-// personal exploration of p5.js 3D capabilities, inspired by p5.js forums and examples, with additional features for user interaction and control.
-// timecapsule project, 2026, by Ahmad and N13886660, exploring 3D video mapping and interactive controls in a web environment.
-// while mainting actual video footage taken by Ahmad.
-let shapeObjects = [];
-let videos = [];
-let selectedShape = null;
-let flock;
-let lastFlockSpawn;
-const MAX_FLOCK_SIZE = 160;
-const FLOCK_SPACING = 16;
-
-let videoNames = [
-  'DSCN1718', 'DSCN1719', 'DSCN1720', 'DSCN1721', 'DSCN1723', 'DSCN1724', 'DSCN1725',
-  'DSCN1726', 'DSCN1727', 'DSCN1728', 'DSCN1729', 'DSCN1730', 'DSCN1731', 'DSCN1733', 
-  'DSCN1734', 'DSCN1735', 'DSCN1736', 'DSCN1737', 'DSCN1738', 'DSCN1739', 'DSCN1495', 
-  'DSCN1403', 'DSCN1404', 'DSCN1405', 'DSCN1406', 'DSCN1407', 'DSCN1409', 'DSCN1410', 
-  'DSCN1411', 'DSCN1412', 'DSCN1413'
+//the project is a 3D model viewer that loads multiple models and video textures, allowing users to interact with them in a 3D space. The code initializes the scene, loads models and videos, and handles user interactions such as dragging models and controlling the camera.
+// this code uses the p5.js library for rendering and handling user input, and it manages the loading and playback of video textures on 3D models. The models are scattered in a 3D space, and users can click and drag them around while also controlling the camera view with orbit controls. The code also includes error handling for model and video loading, as well as status updates displayed on the webpage.
+// Reference links for the APIs and language features used in this sketch:
+// p5.js WebGL canvas, camera, navigation, and model rendering:
+//   https://p5js.org/reference/p5/createCanvas/
+//   https://p5js.org/reference/p5/camera/
+//   https://p5js.org/reference/p5/orbitControl/
+//   https://p5js.org/reference/p5/loadModel/
+//   https://p5js.org/reference/p5/model/
+//   https://p5js.org/reference/p5/texture/
+// p5.js media, vectors, math, input, and fullscreen controls:
+//   https://p5js.org/reference/p5/createVideo/
+//   https://p5js.org/reference/p5/createVector/
+//   https://p5js.org/reference/p5/random/
+//   https://p5js.org/reference/p5/dist/
+//   https://p5js.org/reference/p5/min/
+//   https://p5js.org/reference/p5/max/
+//   https://p5js.org/reference/p5/abs/
+//   https://p5js.org/reference/p5/map/
+//   https://p5js.org/reference/p5/worldToScreen/
+//   https://p5js.org/reference/p5/screenToWorld/
+//   https://p5js.org/reference/p5/mousePressed/
+//   https://p5js.org/reference/p5/mouseDragged/
+//   https://p5js.org/reference/p5/mouseReleased/
+//   https://p5js.org/reference/p5/mouseMoved/
+//   https://p5js.org/reference/p5/keyIsDown/
+//   https://p5js.org/reference/p5/keyPressed/
+//   https://p5js.org/reference/p5/windowResized/
+//   https://p5js.org/reference/p5/resizeCanvas/
+//   https://p5js.org/reference/p5/fullscreen/
+// Browser media, DOM, and timers:
+//   https://developer.mozilla.org/en-US/docs/Web/API/HTMLMediaElement
+//   https://developer.mozilla.org/en-US/docs/Web/API/HTMLMediaElement/play
+//   https://developer.mozilla.org/en-US/docs/Web/API/Document/getElementById
+//   https://developer.mozilla.org/en-US/docs/Web/API/Window/setTimeout
+//   https://developer.mozilla.org/en-US/docs/Web/API/Window/clearTimeout
+// JavaScript collections and array operations:
+//   https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set
+//   https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/map
+//   https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/forEach
+//   https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Math/sqrt
+// First code here is used to call on all the mp4 files.
+const videoNames = [
+  'DSCN1403', 'DSCN1404', 'DSCN1405', 'DSCN1406', 'DSCN1407', 'DSCN1409',
+  'DSCN1410', 'DSCN1411', 'DSCN1412', 'DSCN1413', 'DSCN1414', 'DSCN1415',
+  'DSCN1416', 'DSCN1417', 'DSCN1418', 'DSCN1419', 'DSCN1420', 'DSCN1421',
+  'DSCN1422', 'DSCN1423', 'DSCN1424', 'DSCN1425', 'DSCN1426', 'DSCN1427',
+  'DSCN1428', 'DSCN1429', 'DSCN1431', 'DSCN1432', 'DSCN1433', 'DSCN1434',
+  'DSCN1435', 'DSCN1436', 'DSCN1495', 'DSCN1718', 'DSCN1719', 'DSCN1720',
+  'DSCN1721', 'DSCN1723', 'DSCN1724', 'DSCN1725', 'DSCN1726', 'DSCN1727',
+  'DSCN1728', 'DSCN1729', 'DSCN1730', 'DSCN1731', 'DSCN1732', 'DSCN1733',
+  'DSCN1734', 'DSCN1735', 'DSCN1736', 'DSCN1737', 'DSCN1738', 'DSCN1739'
 ];
-
+// this code is used to call on all the OBJ files.
+const modelNames = [
+  'Blended_1513B4B3',
+  'Blended_1513B4B3_Internal',
+  'Blended_1E9079C5',
+  'Blended_1E9079C5_Internal',
+  'Blended_AED648F4',
+  'Blended_AED648F4_Internal',
+  'Blended_FE13042E',
+  'Blended_FE13042E_Internal',
+  'Walls_Basic_Wall_Generic_-_12__Masonry',
+  'Walls_Basic_Wall_Generic_-_12__Masonry_Internal',
+  'Walls_Basic_Wall_Generic_-_12__Masonry_UV1',
+  'Walls_Basic_Wall_Generic_-_8_1',
+  'Walls_Basic_Wall_Generic_-_8_1_Internal',
+  'Walls_Basic_Wall_Generic_-_8_12',
+  'Walls_Basic_Wall_Generic_-_8_12_Internal',
+  'Walls_Basic_Wall_Generic_-_8_1234',
+  'Walls_Basic_Wall_Generic_-_8_1234_Internal',
+  'Walls_Basic_Wall_Generic_-_8_12345',
+  'Walls_Basic_Wall_Generic_-_8_12345_Internal',
+  'Walls_Basic_Wall_Generic_-_8_12345678910',
+  'Walls_Basic_Wall_Generic_-_8_12345678910_Internal'
+];
+// Constants for model scaling and spacing in the 3D scene.
+const MODEL_SCALE = 20;
+const SCATTER_EXTENT = 600;
+const MIN_MODEL_SPACING = 150;
+const orbitModels = modelNames.map((name) => ({
+  name,
+  geometry: null,
+  video: null,
+  videoIndex: -1,
+  videoReady: false,
+  playbackBlocked: false,
+  position: null,
+  rotation: null,
+  scale: MODEL_SCALE,
+  dragDepth: 0,
+  videoErrorTimer: null
+}));
+const activeVideoIndices = new Set();
+// default values for tracking the loading and playback status of models and videos.
+let nextVideoIndex = 0;
+let loadedModelCount = 0;
+let failedModelCount = 0;
+let failedVideoCount = 0;
+let playbackErrorCount = 0;
+let modelStatus = 'Loading models…';
+let draggedModel = null;
+let dragOffset;
+let sceneCanvas;
+// Creates the full-window 3D scene, positions the models, starts video setup, and begins loading model files.
 function setup() {
-  createCanvas(windowWidth, windowHeight, WEBGL);
+  const canvas = createCanvas(windowWidth, windowHeight, WEBGL);
+  sceneCanvas = canvas.elt;
+  document.body.appendChild(canvas.elt);
+  canvas.elt.style.position = 'fixed';
+  canvas.elt.style.inset = '0';
+  canvas.elt.style.zIndex = '0';
+  canvas.elt.style.cursor = 'grab';
   noStroke();
-  flock = new Flock();
-  let flockInstructions = createDiv('Move the mouse to build a flock structure');
-  flockInstructions.style('position', 'fixed');
-  flockInstructions.style('left', '16px');
-  flockInstructions.style('bottom', '16px');
-  flockInstructions.style('color', '#ffffff');
-  flockInstructions.style('font-family', 'sans-serif');
-  flockInstructions.style('font-size', '14px');
-  flockInstructions.style('pointer-events', 'none');
-  flockInstructions.style('z-index', '1');
+  camera(0, 0, 1450, 0, 0, 0, 0, 1, 0);
 
-  // Load the local MP4 assets and mute them for browser autoplay policies.
-  for (let name of videoNames) {
-    let v = createVideo(`assets/${name}.mp4`);
-    v.elt.muted = true;
-    v.volume(0);
-    v.loop();
-    v.elt.style.position = 'fixed';
-    v.elt.style.width = '2px';
-    v.elt.style.height = '2px';
-    v.elt.style.top = '0';
-    v.elt.style.left = '0';
-    v.elt.style.opacity = '0.01';
-    v.elt.style.pointerEvents = 'none';
-    v.hide();
-    videos.push(v);
-  }
-// recommended by LLM: Use Promise.all to ensure all videos are loaded before proceeding
-  // Set up 3D video objects in a circular orbit arrangement
-  let total = videos.length; // Total number of video cubes
-  let orbitRadius = 1000; // Radius of the orbital ring 
-// code found on p5.js forums: Use createVideo with multiple formats for better browser compatibility, updated by LLM
-  for (let i = 0; i < total; i++) {
-    let baseAngle = (TWO_PI / total) * i; // Initial angle spacing
+  scatterModels();
+  orbitModels.forEach((archiveModel, index) => setupModelVideo(archiveModel, index));
 
-    shapeObjects.push({
-      baseAngle: baseAngle,
-      orbitRadius: orbitRadius,
-      y: 0,
-      size: random(100, 250), // Random size for variety
-      video: videos[i],
-      speedY: random(0.01, 0.02),
-      offsetY: random(TWO_PI),
-      floatAmp: random(5, 10)
-    });
-  }
+  updateStatus();
+  loadNextModel(0);
 }
 
+// Draws each loaded model with its video texture and lets the user orbit the scene when not dragging a model.
 function draw() {
-  background(0);
+  background(8, 10, 14);
+  if (!draggedModel) {
+    orbitControl();
+  }
+  noLights();
 
-  // Enable WebGL camera orbiting, panning, and zooming, code referenced from p5.js examples and forums: Use orbitControl for interactive 3D navigation
-  orbitControl();
-// code for lighting and shading adapted from p5.js examples: Use directionalLight for dynamic lighting
-  directionalLight(255, 255, 255, 2, 12, -10);
-  ambientLight(80);
-  lights();
+  const elapsed = millis();
 
-  // Listen for continuous key presses (W, A, S/X, D) the code was adapted from p5.js forums: Use keyIsDown for continuous movement
-  handleKeyMovement();
-// The keys are not fully functional fully, needs work and cleaning up
-  flock.run(createVector(mouseX - width / 2, mouseY - height / 2, 0));
+  for (let index = 0; index < orbitModels.length; index += 1) {
+    const archiveModel = orbitModels[index];
+    if (!archiveModel.geometry || !archiveModel.videoReady) {
+      continue;
+    }
+
+    push();
+    translate(archiveModel.position.x, archiveModel.position.y, archiveModel.position.z);
+    rotateX(archiveModel.rotation.x);
+    rotateY(archiveModel.rotation.y + elapsed * 0.00008);
+    rotateZ(archiveModel.rotation.z);
+    scale(archiveModel.scale);
+    texture(archiveModel.video);
+    noStroke();
+    model(archiveModel.geometry);
+    pop();
+  }
 }
 
+// Gives each model a randomized position, rotation, and scale while keeping models spaced apart.
+function scatterModels() {
+  for (let index = 0; index < orbitModels.length; index += 1) {
+    const archiveModel = orbitModels[index];
+    let position;
+    let attempts = 0;
+
+    do {
+      position = createVector(
+        random(-SCATTER_EXTENT, SCATTER_EXTENT),
+        random(-SCATTER_EXTENT * 0.7, SCATTER_EXTENT * 0.7),
+        random(-SCATTER_EXTENT, SCATTER_EXTENT)
+      );
+      attempts += 1;
+    } while (
+      attempts < 300 &&
+      orbitModels.slice(0, index).some((other) =>
+        distance3D(position, other.position) < MIN_MODEL_SPACING
+      )
+    );
+
+    archiveModel.position = position;
+    archiveModel.rotation = createVector(
+      random(-PI / 5, PI / 5),
+      random(TWO_PI),
+      random(-PI / 5, PI / 5)
+    );
+    archiveModel.scale = random(0.4, 0.62);
+  }
+}
+
+// Returns the straight-line distance between two 3D points; used to space models in the scene.
+function distance3D(first, second) {
+  const deltaX = first.x - second.x;
+  const deltaY = first.y - second.y;
+  const deltaZ = first.z - second.z;
+  return Math.sqrt(deltaX * deltaX + deltaY * deltaY + deltaZ * deltaZ);
+}
+
+// Loads model files one at a time, prepares their UVs, and updates loading/error status.
+function loadNextModel(index) {
+  if (index >= orbitModels.length) {
+    modelStatus = `${loadedModelCount} of ${orbitModels.length} models ready`;
+    updateStatus();
+    return;
+  }
+
+  const archiveModel = orbitModels[index];
+  modelStatus = `Loading model ${index + 1} of ${orbitModels.length}: ${archiveModel.name}`;
+  updateStatus();
+
+  loadModel(
+    `assets/${archiveModel.name}.OBJ`,
+    true,
+    (geometry) => {
+      applyProjectionUVs(geometry);
+      archiveModel.geometry = geometry;
+      loadedModelCount += 1;
+      modelStatus = `${loadedModelCount} of ${orbitModels.length} models loaded`;
+      updateStatus();
+      loadNextModel(index + 1);
+    },
+    (error) => {
+      failedModelCount += 1;
+      modelStatus = `Could not load ${archiveModel.name} (${failedModelCount} model error${failedModelCount === 1 ? '' : 's'})`;
+      console.error(`Failed to load model asset: assets/${archiveModel.name}.OBJ`, error);
+      updateStatus();
+      loadNextModel(index + 1);
+    }
+  );
+}
+
+// Assigns a video clip to a model and configures playback and media-loading event handlers.
+function setupModelVideo(archiveModel, index) {
+  archiveModel.videoIndex = index;
+  activeVideoIndices.add(index);
+  archiveModel.video = createVideo(`assets/${videoNames[index]}.mp4`);
+  archiveModel.video.elt.muted = true;
+  archiveModel.video.elt.volume = 0;
+  archiveModel.video.elt.loop = false;
+  archiveModel.video.elt.playsInline = true;
+  archiveModel.video.elt.preload = 'auto';
+  archiveModel.video.elt.oncanplay = () => {
+    archiveModel.videoReady = true;
+    playModelVideo(archiveModel);
+    updateStatus();
+  };
+  archiveModel.video.elt.onended = () => loadNextVideo(archiveModel);
+  archiveModel.video.elt.onerror = () => {
+    archiveModel.videoReady = false;
+    failedVideoCount += 1;
+    console.error(`Failed to load video asset: assets/${videoNames[archiveModel.videoIndex]}.mp4`);
+    updateStatus();
+    window.clearTimeout(archiveModel.videoErrorTimer);
+    archiveModel.videoErrorTimer = window.setTimeout(
+      () => loadNextVideo(archiveModel),
+      1500
+    );
+  };
+  archiveModel.video.hide();
+}
+
+// Assigns a model a different clip after its current clip ends or fails to load.
+function loadNextVideo(archiveModel) {
+  window.clearTimeout(archiveModel.videoErrorTimer);
+  activeVideoIndices.delete(archiveModel.videoIndex);
+
+  let nextIndex = -1;
+  for (let attempt = 0; attempt < videoNames.length; attempt += 1) {
+    const candidate = nextVideoIndex;
+    nextVideoIndex = (nextVideoIndex + 1) % videoNames.length;
+    if (!activeVideoIndices.has(candidate)) {
+      nextIndex = candidate;
+      break;
+    }
+  }
+
+  if (nextIndex < 0) {
+    console.error('No unused video clip is available for this model.');
+    updateStatus();
+    return;
+  }
+
+  archiveModel.videoIndex = nextIndex;
+  archiveModel.videoReady = false;
+  activeVideoIndices.add(nextIndex);
+  archiveModel.video.elt.pause();
+  archiveModel.video.elt.src = `assets/${videoNames[nextIndex]}.mp4`;
+  archiveModel.video.elt.load();
+  updateStatus();
+}
+
+// Starts a model's muted video texture and reports playback failures in the page status.
+function playModelVideo(archiveModel) {
+  archiveModel.video.elt.play()
+    .then(() => {
+      if (archiveModel.playbackBlocked) {
+        archiveModel.playbackBlocked = false;
+        playbackErrorCount -= 1;
+        updateStatus();
+      }
+    })
+    .catch((error) => {
+      if (!archiveModel.playbackBlocked) {
+        archiveModel.playbackBlocked = true;
+        playbackErrorCount += 1;
+      }
+      console.error(`Video playback could not start for ${archiveModel.name}.`, error);
+      updateStatus();
+    });
+}
+
+// Resumes ready videos and selects a model under the pointer to begin dragging.
+function mousePressed() {
+  for (const archiveModel of orbitModels) {
+    if (archiveModel.video && archiveModel.video.elt.paused && archiveModel.video.elt.readyState >= 2) {
+      playModelVideo(archiveModel);
+    }
+  }
+
+  draggedModel = getModelAtPointer();
+  if (draggedModel) {
+    const screenPosition = worldToScreen(
+      draggedModel.position.x,
+      draggedModel.position.y,
+      draggedModel.position.z
+    );
+    draggedModel.dragDepth = screenPosition.z;
+    const pointerPosition = screenToWorld(mouseX, mouseY, draggedModel.dragDepth);
+    dragOffset = draggedModel.position.copy().sub(pointerPosition);
+    sceneCanvas.style.cursor = 'grabbing';
+    return false;
+  }
+}
+
+// Moves the selected model; hold Shift while dragging to change its depth.
+function mouseDragged() {
+  if (!draggedModel) {
+    return;
+  }
+
+  if (keyIsDown(SHIFT)) {
+    const projectedPosition = worldToScreen(
+      draggedModel.position.x,
+      draggedModel.position.y,
+      draggedModel.position.z
+    );
+    draggedModel.dragDepth = constrain(
+      projectedPosition.z + (mouseY - pmouseY) * 0.000025,
+      0.01,
+      0.99
+    );
+    draggedModel.position = screenToWorld(
+      projectedPosition.x,
+      projectedPosition.y,
+      draggedModel.dragDepth
+    );
+  } else {
+    const pointerPosition = screenToWorld(mouseX, mouseY, draggedModel.dragDepth);
+    draggedModel.position = pointerPosition.add(dragOffset);
+  }
+  return false;
+}
+
+// Stops dragging the selected model and restores the appropriate pointer cursor.
+function mouseReleased() {
+  draggedModel = null;
+  updateCursor();
+}
+
+// Updates the pointer cursor to indicate whether a model can be grabbed.
+function mouseMoved() {
+  updateCursor();
+}
+
+// Chooses a grab or orbit cursor based on whether the pointer is over a model.
+function updateCursor() {
+  if (sceneCanvas) {
+    sceneCanvas.style.cursor = getModelAtPointer() ? 'grab' : 'move';
+  }
+}
+
+// Finds the closest visible model within the pointer's hit area, or returns null.
+function getModelAtPointer() {
+  let closestModel = null;
+  let closestDistance = Infinity;
+
+  for (const archiveModel of orbitModels) {
+    if (!archiveModel.geometry || !archiveModel.videoReady) {
+      continue;
+    }
+
+    const projectedPosition = worldToScreen(
+      archiveModel.position.x,
+      archiveModel.position.y,
+      archiveModel.position.z
+    );
+    const projectedEdge = worldToScreen(
+      archiveModel.position.x + 100 * archiveModel.scale,
+      archiveModel.position.y,
+      archiveModel.position.z
+    );
+    const hitRadius = max(24, dist(
+      projectedPosition.x,
+      projectedPosition.y,
+      projectedEdge.x,
+      projectedEdge.y
+    ) + 12);
+    const pointerDistance = dist(mouseX, mouseY, projectedPosition.x, projectedPosition.y);
+
+    if (pointerDistance <= hitRadius && pointerDistance < closestDistance) {
+      closestModel = archiveModel;
+      closestDistance = pointerDistance;
+    }
+  }
+
+  return closestModel;
+}
+
+// Refreshes the on-page counts for ready video textures and model/video errors.
+function updateStatus() {
+  const clipStatus = document.getElementById('clip-status');
+  const modelStatusElement = document.getElementById('model-status');
+  if (clipStatus) {
+    const readyVideos = orbitModels.filter((archiveModel) => archiveModel.videoReady).length;
+    clipStatus.textContent = `${readyVideos} of ${orbitModels.length} separate video textures ready`;
+  }
+  if (modelStatusElement) {
+    modelStatusElement.textContent =
+      `${modelStatus} · ${failedModelCount} model errors · ${failedVideoCount} video errors · ${playbackErrorCount} playback errors`;
+  }
+}
+
+// Resizes the rendering canvas to match the browser window.
 function windowResized() {
   resizeCanvas(windowWidth, windowHeight);
 }
 
-class Flock {
-  constructor() {
-    this.boids = [];
-  }
-
-  addBoid(x, y) {
-    if (this.boids.length < MAX_FLOCK_SIZE) {
-      this.boids.push(new Boid(x, y));
-    }
-  }
-
-  run(target) {
-    for (let boid of this.boids) {
-      boid.flock(this.boids, target);
-    }
-    for (let boid of this.boids) {
-      boid.update();
-    }
-
-    stroke(100, 210, 120, 50);
-    strokeWeight(1);
-    for (let i = 0; i < this.boids.length; i++) {
-      for (let j = i + 1; j < this.boids.length; j++) {
-        let first = this.boids[i].position;
-        let second = this.boids[j].position;
-        if (p5.Vector.dist(first, second) < 85) {
-          line(first.x, first.y, first.z, second.x, second.y, second.z);
-        }
-      }
-    }
-
-    noStroke();
-    for (let boid of this.boids) {
-      if (!boid.video || boid.video.elt.readyState < 2) {
-        continue;
-      }
-
-      push();
-      translate(boid.position.x, boid.position.y, boid.position.z);
-      texture(boid.video);
-      noStroke();
-      box(boid.videoSize);
-      pop();
-    }
-  }
-}
-
-class Boid {
-  constructor(x, y) {
-    this.position = createVector(x, y, random(-60, 30));
-    this.velocity = p5.Vector.random3D().mult(1.5);
-    this.acceleration = createVector(0, 0, 0);
-    this.maxSpeed = 3;
-    this.maxForce = 0.08;
-    this.videoIndex = floor(random(videos.length));
-    this.video = videos[this.videoIndex];
-    this.videoSize = random(10, 50);
-  }
-
-  flock(boids, target) {
-    let separation = createVector(0, 0, 0);
-    let alignment = createVector(0, 0, 0);
-    let cohesion = createVector(0, 0, 0);
-    let neighbors = 0;
-    let separationNeighbors = 0;
-
-    for (let other of boids) {
-      if (other === this) continue;
-
-      let distance = p5.Vector.dist(this.position, other.position);
-      if (distance > 0 && distance < 200) {
-        alignment.add(other.velocity);
-        cohesion.add(other.position);
-        neighbors++;
-      }
-      if (distance > 0 && distance < 50) {
-        let away = p5.Vector.sub(this.position, other.position);
-        away.div(distance);
-        separation.add(away);
-        separationNeighbors++;
-      }
-    }
-
-    if (neighbors > 0) {
-      alignment.div(neighbors).setMag(this.maxSpeed).sub(this.velocity).limit(this.maxForce);
-      cohesion.div(neighbors).sub(this.position).setMag(this.maxSpeed)
-        .sub(this.velocity).limit(this.maxForce);
-    }
-    if (separationNeighbors > 0) {
-      separation.div(separationNeighbors).setMag(this.maxSpeed)
-        .sub(this.velocity).limit(this.maxForce);
-    }
-
-    let towardMouse = p5.Vector.sub(target, this.position);
-    if (towardMouse.mag() > 70) {
-      towardMouse.setMag(this.maxSpeed).sub(this.velocity).limit(this.maxForce * 0.5);
-    } else {
-      towardMouse.set(0, 0, 0);
-    }
-
-    this.acceleration.add(separation.mult(1.5));
-    this.acceleration.add(alignment);
-    this.acceleration.add(cohesion);
-    this.acceleration.add(towardMouse);
-  }
-
-  update() {
-    this.velocity.add(this.acceleration).limit(this.maxSpeed);
-    this.position.add(this.velocity);
-    this.acceleration.mult(0);
-  }
-}
-
-// code refrance link: https://github.com/Chelsea-Thompto-Teaching-Examples/game-movement-p5js, updated by LLM: Use keyIsDown for continuous movement
-// Continuous key controls for moving shapes smoothly, code adapted from p5.js forums: Use keyIsDown for continuous movement, updated by LLM
-function handleKeyMovement() {
-  let moveSpeed = 5;
-
-  if (selectedShape) {
-    // Control selected shape individually, still needs work to make it more functional and user friendly
-    if (keyIsDown(87)) selectedShape.y -= moveSpeed; // 'W': Up
-    if (keyIsDown(83) || keyIsDown(88)) selectedShape.y += moveSpeed; // 'S' or 'X': Down
-    if (keyIsDown(65)) selectedShape.orbitRadius -= moveSpeed; // 'A': Left / Shrink Orbit
-    if (keyIsDown(68)) selectedShape.orbitRadius += moveSpeed; // 'D': Right / Expand Orbit
-  } else {
-    // Control all shapes together if none is selected, under development, needs more work to make it more functional and user friendly
-    for (let shape of shapeObjects) {
-      if (keyIsDown(87)) shape.y -= moveSpeed; // 'W': Up
-      if (keyIsDown(83) || keyIsDown(88)) shape.y += moveSpeed; // 'S' or 'X': Down
-      if (keyIsDown(65)) shape.orbitRadius -= moveSpeed; // 'A': Left
-      if (keyIsDown(68)) shape.orbitRadius += moveSpeed; // 'D': Right
-    }
-  }
-}
-// function taken from projection mapping example, adapted by LLM: Use mousePressed to select shapes and mouseDragged to adjust orbit radius
-// Single key press event handler (Fullscreen toggle)
+// Toggles fullscreen mode when the user presses F.
 function keyPressed() {
-  // Press 'F' or 'f' to toggle full screen presentation mode
   if (key === 'f' || key === 'F') {
-    let fs = fullscreen();
-    fullscreen(!fs);
+    fullscreen(!fullscreen());
   }
 }
-// Mouse interaction for selecting and dragging shapes, code adapted from p5.js forums: Use mousePressed and mouseDragged for interactive shape manipulation
-// Select a shape when clicked
-function mousePressed() {
-  let cX = mouseX - width / 2;
-  let cY = mouseY - height / 2;
 
-  startingText = 'Click on a shape to select it. Use W/A/S/X/D keys to move the selected shape. Use mouse wheel to resize the shape under the cursor.';
+// Creates normalized UV coordinates for each model face so video textures project onto the geometry.
+function applyProjectionUVs(geometry) {
+  const bounds = {
+    minX: Infinity,
+    maxX: -Infinity,
+    minY: Infinity,
+    maxY: -Infinity,
+    minZ: Infinity,
+    maxZ: -Infinity
+  };
 
-  for (let shape of shapeObjects) {
-    let d = dist(cX, cY, shape.x || 0, shape.y);
-    if (d < shape.size / 2) {
-      selectedShape = shape;
-      break;
+  for (const vertex of geometry.vertices) {
+    bounds.minX = min(bounds.minX, vertex.x);
+    bounds.maxX = max(bounds.maxX, vertex.x);
+    bounds.minY = min(bounds.minY, vertex.y);
+    bounds.maxY = max(bounds.maxY, vertex.y);
+    bounds.minZ = min(bounds.minZ, vertex.z);
+    bounds.maxZ = max(bounds.maxZ, vertex.z);
+  }
+
+  const normalize = (value, minimum, maximum) => {
+    return (value - minimum) / (maximum - minimum || 1);
+  };
+  const uvs = new Array(geometry.vertices.length * 2).fill(0);
+
+  for (const face of geometry.faces) {
+    const first = geometry.vertices[face[0]];
+    const second = geometry.vertices[face[1]];
+    const third = geometry.vertices[face[2]];
+    const abX = second.x - first.x;
+    const abY = second.y - first.y;
+    const abZ = second.z - first.z;
+    const acX = third.x - first.x;
+    const acY = third.y - first.y;
+    const acZ = third.z - first.z;
+    const normalX = abY * acZ - abZ * acY;
+    const normalY = abZ * acX - abX * acZ;
+    const normalZ = abX * acY - abY * acX;
+    const absX = abs(normalX);
+    const absY = abs(normalY);
+    const absZ = abs(normalZ);
+
+    for (const index of face) {
+      const vertex = geometry.vertices[index];
+      let u;
+      let v;
+
+      if (absX >= absY && absX >= absZ) {
+        u = normalize(vertex.z, bounds.minZ, bounds.maxZ);
+        v = normalize(vertex.y, bounds.minY, bounds.maxY);
+      } else if (absY >= absZ) {
+        u = normalize(vertex.x, bounds.minX, bounds.maxX);
+        v = normalize(vertex.z, bounds.minZ, bounds.maxZ);
+      } else {
+        u = normalize(vertex.x, bounds.minX, bounds.maxX);
+        v = normalize(vertex.y, bounds.minY, bounds.maxY);
+      }
+
+      uvs[index * 2] = u;
+      uvs[index * 2 + 1] = v;
     }
   }
-}
-// these functions are the ones in the forum, but they are the most active out of all the functions.
-// Drag selected shape to expand or shrink its orbit radius
-function mouseDragged() {
-  if (selectedShape) {
-    selectedShape.orbitRadius += (mouseX - pmouseX);
-    selectedShape.y += (mouseY - pmouseY);
-  } else {
-    addFlockAlongMouse();
-  }
-}
 
-function mouseMoved() {
-  if (!selectedShape) {
-    addFlockAlongMouse();
-  }
+  geometry.uvs = uvs;
 }
-
-function addFlockAlongMouse() {
-  let current = createVector(mouseX - width / 2, mouseY - height / 2);
-  if (!lastFlockSpawn) {
-    flock.addBoid(current.x, current.y);
-    lastFlockSpawn = current;
-    return;
-  }
-
-  let distance = p5.Vector.dist(lastFlockSpawn, current);
-  let direction = p5.Vector.sub(current, lastFlockSpawn);
-  while (distance >= FLOCK_SPACING && flock.boids.length < MAX_FLOCK_SIZE) {
-    lastFlockSpawn.add(direction.copy().setMag(FLOCK_SPACING));
-    flock.addBoid(lastFlockSpawn.x, lastFlockSpawn.y);
-    distance = p5.Vector.dist(lastFlockSpawn, current);
-    direction = p5.Vector.sub(current, lastFlockSpawn);
-  }
-}
-
-// Release selection
-function mouseReleased() {
-  selectedShape = null;
-}
-// code found in p5.js forums: Use mouseWheel for interactive shape resizing, updated by LLM
-// Resize shape under cursor using mouse wheel / trackpad scroll
-function mouseWheel(event) {
-  let cX = mouseX - width / 2;
-  let cY = mouseY - height / 2;
-
-  for (let shape of shapeObjects) {
-    let d = dist(cX, cY, shape.x || 0, shape.y);
-    if (d < shape.size / 2) {
-      shape.size -= event.delta * 0.1;
-      shape.size = constrain(shape.size, 40, 500);
-      return false; // Prevent browser page scrolling, recommended by LLM: Use return false to prevent default browser behavior
-    }
-  }
-}
-
