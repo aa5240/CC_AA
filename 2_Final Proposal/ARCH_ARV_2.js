@@ -423,7 +423,7 @@ function getModelAtPointer() {
   return closestModel;
 }
 
-// Builds the per-object control panel and connects every control to the selected model.
+// Builds the per-object control panel and connects every control to the selected model. I had to ask LLM for help with creating a geomtry for the OBJ control panel. To add a costomizable setup.
 function setupObjectControls() {
   const modelSelect = document.getElementById('model-select');
   const autoRotateToggle = document.getElementById('auto-rotate-toggle');
